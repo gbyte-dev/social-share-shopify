@@ -781,18 +781,18 @@
     <div class="sn-plan-banner" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <span style="display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px;">
-                {{ $displayPlanName }}
+                Activate Your Socialvire Free Plan
             </span>
             <span style="font-size: 0.875rem; color: #374151;">
                 @if($isUnlimitedLinks)
                 Unlimited Social Links, Custom Themes & Floating CTA, Full Features Enabled.
                 @else
-                Social Links: <strong>{{ $totalLinks }} of {{ $creationStatus['limit'] ?? 2 }}</strong> used. Storefront Settings and Wishlist are available on Socialvire Pro.
+                Social Links: <strong>{{ $totalLinks }} of {{ $creationStatus['limit'] ?? 2 }}</strong> used.Confirm your free subscription through Shopify to activate your plan.
                 @endif
             </span>
         </div>
         <a href="{{ route('shopify.plans.index', array_filter(['shop' => $shop, 'host' => $host])) }}" class="btn btn-primary btn-sm sn-plan-banner-btn" style="flex-shrink: 0;">
-            Upgrade to Pro
+            Activate Free Plan
         </a>
     </div>
     @endif
@@ -1610,12 +1610,12 @@
                 ) {
                     wishlistBtn.dataset.upgradeUrl = data.upgrade_url || '';
 
-                    wishlistStatusBadge.textContent = 'Wishlist Available on Pro';
+                    wishlistStatusBadge.textContent = 'Wishlist Available on free plan';
                     wishlistStatusBadge.classList.remove('is-active');
                     wishlistStatusBadge.classList.add('is-inactive');
 
                     wishlistBtn.disabled = false;
-                    wishlistBtn.textContent = 'Upgrade to Pro';
+                    wishlistBtn.textContent = 'Activate Free Plan';
 
                     return;
                 }

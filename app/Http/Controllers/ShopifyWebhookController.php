@@ -396,7 +396,7 @@ class ShopifyWebhookController extends Controller
 
     /**
      * Process customers/data_request mandatory GDPR webhook.
-     * Retrieves all customer-related records stored by SocialNest and exports them securely.
+     * Retrieves all customer-related records stored by Socialvire and exports them securely.
      *
      * @param  array<string, mixed>  $payload
      */

@@ -742,7 +742,7 @@ class SocialLinkController extends Controller
                 'redirect_url' => $activationUrl,
             ]);
         } catch (\Throwable $e) {
-            \Log::error('SocialNest embed activation failed', [
+            \Log::error('Socialvire embed activation failed', [
                 'shop' => $store->shop,
                 'error' => $e->getMessage(),
             ]);

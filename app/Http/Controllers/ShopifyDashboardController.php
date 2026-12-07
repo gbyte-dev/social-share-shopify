@@ -47,7 +47,7 @@ class ShopifyDashboardController extends Controller
     }
 
     /**
-     * Display the authenticated SocialNest embedded dashboard.
+     * Display the authenticated Socialvire embedded dashboard.
      */
     public function index(Request $request): View|RedirectResponse
     {
@@ -55,7 +55,7 @@ class ShopifyDashboardController extends Controller
 
         if (! $store) {
             return redirect()->route('shopify.install')
-                ->with('error', 'Authentication required to access the SocialNest dashboard.');
+                ->with('error', 'Authentication required to access the Socialvire dashboard.');
         }
 
         $store = $store->fresh() ?? $store;

@@ -59,7 +59,7 @@ class EnsureProSubscription
                 return response()->json([
                     'error' => 'UPGRADE_REQUIRED',
                     'code' => 'UPGRADE_REQUIRED',
-                    'message' => 'This feature requires a SocialNest Pro subscription.',
+                    'message' => 'This feature requires a Socialvire free subscription activation.',
                     'upgrade_url' => route('shopify.plans.index', [
                         'shop' => $store->shop,
                         'host' => session('shopify_host') ?? $request->query('host'),
@@ -70,7 +70,7 @@ class EnsureProSubscription
             return redirect()->route('shopify.plans.index', [
                 'shop' => $store->shop,
                 'host' => session('shopify_host') ?? $request->query('host'),
-            ])->with('warning', 'This feature requires a SocialNest Pro subscription.');
+            ])->with('warning', 'This feature requires a Socialvire free subscription activation.');
         }
 
         return $next($request);

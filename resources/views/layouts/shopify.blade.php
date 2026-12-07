@@ -1015,7 +1015,7 @@
 
                 if (response.status === 403) {
                     let upgradeUrl = null;
-                    let message = 'This feature requires a SocialNest Pro subscription.';
+                    let message = 'This feature requires a Socialvire free subscription activation.';
                     try {
                         const json = await response.json();
                         if (json && json.message) message = json.message;
