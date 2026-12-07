@@ -1070,7 +1070,7 @@
 
                     <div class="hero-actions">
                         <a href="#how-it-works" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">
-                            <span>Get Started</span>
+                            <span>Install Now</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
 
@@ -1418,7 +1418,7 @@
                         </div>
 
                         <a href="#how-it-works" class="btn btn-secondary" style="width: 100%;">
-                            <span>Get Started</span>
+                            <span>Install Now</span>
                         </a>
                     </div>
 
@@ -1541,7 +1541,7 @@
                 <h2 class="cta-title">Make Your Shopify Products Easier to Share.</h2>
                 <p class="cta-description">Give your customers a simple way to share the products they love.</p>
                 <a href="#how-it-works" class="btn btn-primary" style="padding: 0.875rem 2rem; font-size: 1rem;">
-                    <span>Get Started with Socialvire</span>
+                    <span>Install Now with Socialvire</span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
             </div>

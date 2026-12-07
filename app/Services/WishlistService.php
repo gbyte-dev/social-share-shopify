@@ -131,7 +131,7 @@ class WishlistService
 
             $item = WishlistItem::create(array_merge($matchCriteria, [
                 'variant_id' => $variantId,
-                'product_title' => $title,
+                'product_handle' => $title,
                 'product_handle' => $handle,
                 'product_image' => $image,
                 'product_price' => $price,
@@ -279,7 +279,7 @@ class WishlistService
                 if (! $exists) {
                     WishlistItem::create(array_merge($matchCriteria, [
                         'variant_id' => isset($rawItem['variant_id']) ? (string) $rawItem['variant_id'] : null,
-                        'product_title' => isset($rawItem['title']) ? (string) $rawItem['title'] : null,
+                        'product_handle' => isset($rawItem['title']) ? (string) $rawItem['title'] : null,
                         'product_handle' => isset($rawItem['handle']) ? (string) $rawItem['handle'] : null,
                         'product_image' => isset($rawItem['img']) ? (string) $rawItem['img'] : (isset($rawItem['image']) ? (string) $rawItem['image'] : null),
                         'product_price' => isset($rawItem['price']) ? (string) $rawItem['price'] : null,
@@ -298,6 +298,76 @@ class WishlistService
             ];
         });
     }
+
+
+/**
+ * Get wishlist analytics for the current Shopify store.
+ *
+ * Customers and guests are counted separately as unique identities.
+ * Product ranking is based on unique wishlist identities.
+ */
+public function getAnalytics(ShopifyStore $store): array
+{
+    $baseQuery = DB::table('wishlist_items')
+        ->where('shop_id', $store->id);
+
+    // Unique logged-in customers.
+    $customerUsers = (clone $baseQuery)
+        ->whereNotNull('customer_id')
+        ->distinct()
+        ->count('customer_id');
+
+    // Unique guest visitors.
+    $guestUsers = (clone $baseQuery)
+        ->whereNotNull('guest_uuid')
+        ->distinct()
+        ->count('guest_uuid');
+
+    // Total currently saved wishlist records.
+    $totalEntries = (clone $baseQuery)->count();
+
+    // Unique Shopify products.
+    $uniqueProducts = (clone $baseQuery)
+        ->distinct()
+        ->count('product_id');
+
+    // Wishlist additions during current month.
+    $additionsThisMonth = (clone $baseQuery)
+        ->whereBetween('created_at', [
+            now()->startOfMonth(),
+            now(),
+        ])
+        ->count();
+
+    // Top 10 products based on unique wishlist identities.
+    $topProducts = (clone $baseQuery)
+        ->selectRaw('
+            product_id,
+            MAX(product_handle) AS product_handle,
+            MAX(product_image) AS product_image,
+            MAX(product_price) AS product_price,
+            MAX(currency) AS currency,
+            COUNT(*) AS wishlist_entries,
+            (
+                COUNT(DISTINCT customer_id) +
+                COUNT(DISTINCT guest_uuid)
+            ) AS wishlist_users
+        ')
+        ->groupBy('product_id')
+        ->orderByDesc('wishlist_users')
+        ->orderByDesc('wishlist_entries')
+        ->limit(10)
+        ->get();
+
+    return [
+        'active_users' => (int) ($customerUsers + $guestUsers),
+        'total_entries' => (int) $totalEntries,
+        'unique_products' => (int) $uniqueProducts,
+        'additions_this_month' => (int) $additionsThisMonth,
+        'top_products' => $topProducts,
+    ];
+}
+
 
     /**
      * Validate that at least one identity is provided.

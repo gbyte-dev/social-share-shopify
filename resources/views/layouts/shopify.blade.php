@@ -679,9 +679,36 @@
            Mobile & Tablet Responsive Behavior
            ========================================================================== */
         @media (max-width: 640px) {
-            .top-navbar { flex-direction: column; align-items: flex-start; gap: 0.75rem;  padding: 0.875rem 0rem;    width: calc(100% - 2rem);}
+            .top-navbar {
+                position: static !important;
+                top: auto !important;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+                padding: 0.875rem 0rem;
+                width: calc(100% - 2rem);
+            }
             .top-actions { width: 100%; justify-content: space-between; }
             .content-canvas { padding: 1rem; }
+
+            /* Hide Setup & Customize Wishlist buttons on phone only */
+            /* #wishlist-setup-btn,
+            #btn-auto-setup-wishlist,
+            .sn-wishlist-setup-btn,
+            #headerActionsSlot button[id*="wishlist" i],
+            #headerActionsSlot a[id*="wishlist" i],
+            #headerActionsSlot [data-url*="wishlist" i],
+            #headerActionsSlot [onclick*="wishlist" i],
+            #headerActionsSlot a[href*="wishlist" i],
+            .content-canvas button[id*="wishlist" i],
+            .content-canvas a[id*="wishlist" i],
+            .content-canvas [data-url*="wishlist" i],
+            .content-canvas [onclick*="wishlist" i],
+            .content-canvas a[href*="wishlist" i] {
+                display: none !important;
+            } */
         }
 
         /* ==========================================================================

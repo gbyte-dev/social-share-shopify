@@ -159,7 +159,7 @@ class ShopifyStore extends Model
     {
         $this->update([
             'is_active' => false,
-            'uninstalled_at' => now(),
+            'uninstalled_at' => $this->uninstalled_at ?? now(),
         ]);
     }
 
@@ -291,7 +291,7 @@ class ShopifyStore extends Model
             'icon_shape' => 'circle',
             'hover_animation' => 'lift',
             'show_tooltips' => true,
-            'whatsapp_message' => 'Check out this product on '.$this->shop,
+            'whatsapp_message' => 'Check out this product on ' . $this->shop,
             'product_share_enabled' => true,
             'product_share_button_text' => 'Share Product',
             'product_share_button_style' => 'outline',

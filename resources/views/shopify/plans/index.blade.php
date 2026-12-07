@@ -17,7 +17,7 @@
         $statusColor = '#065f46';
         $statusDot = '#10b981';
         $statusNotice = 'Your Socialvire subscription is active with full features unlocked.';
-    } elseif ($subscriptionStatus === 'cancelled' || ($latestSubscription && $latestSubscription->status === 'cancelled')) {
+    } elseif ($subscriptionStatus === 'cancelled') {
         $statusKey = 'cancelled';
         $statusLabel = 'Subscription Cancelled';
         $statusBg = '#fffbeb';
@@ -43,7 +43,9 @@
         $statusNotice = 'No active subscription found. Claim your plan below to get full access to all features.';
     }
 
-    $activatedDateStr = $activeSubscription?->activated_at?->format('M d, Y') ?? $latestSubscription?->activated_at?->format('M d, Y');
+    $activatedDateStr = $hasVerifiedSubscription
+    ? $activeSubscription?->activated_at?->format('M d, Y')
+    : null;
 @endphp
 
 <style>
@@ -186,7 +188,7 @@
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--sn-muted);
+        color: #0f172a;
     }
 
     .sn-status-pill {
@@ -211,7 +213,7 @@
     .sn-status-shop,
     .sn-status-date {
         font-size: 0.8125rem;
-        color: var(--sn-muted);
+        color: #0f172a;
     }
 
     .sn-status-plan strong,
@@ -246,7 +248,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
         gap: 20px;
-        align-items: start;
+        align-items: stretch;
         margin-bottom: 2rem;
     }
 
@@ -258,6 +260,9 @@
         border-radius: 18px;
         box-shadow: 0 10px 30px -6px rgba(79, 70, 229, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
         overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
     }
 
     .sn-card-badge-top {
@@ -353,7 +358,7 @@
     .sn-interval {
         font-size: 1.125rem;
         font-weight: 700;
-        color: var(--sn-muted);
+        color: #0f172a;
         margin-left: 4px;
     }
 
@@ -426,6 +431,7 @@
 
     /* CTA Banner in Main Card */
     .sn-card-cta-footer {
+        margin-top: auto;
         padding: 1.75rem 2.25rem 2.25rem;
         background: #fafbfc;
         border-top: 1px solid #f1f5f9;
@@ -478,7 +484,7 @@
         gap: 6px;
         margin: 0.875rem 0 0;
         font-size: 0.75rem;
-        color: var(--sn-muted);
+        color: #0f172a;
         line-height: 1.5;
     }
 
@@ -514,7 +520,7 @@
 
     .sn-side-header p {
         margin: 0;
-        color: var(--sn-muted);
+        color: #0f172a;
         font-size: 0.8125rem;
         line-height: 1.5;
     }
@@ -562,7 +568,7 @@
     .sn-breakdown-details p {
         margin: 0;
         font-size: 0.75rem;
-        color: var(--sn-muted);
+        color: #0f172a;
         line-height: 1.45;
     }
 
@@ -619,7 +625,7 @@
         font-weight: 800;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--sn-muted);
+        color: #0f172a;
         margin-bottom: 2px;
     }
 
@@ -673,7 +679,7 @@
     .sn-info-card p {
         margin: 0;
         font-size: 0.8125rem;
-        color: var(--sn-muted);
+        color: #0f172a;
         line-height: 1.55;
     }
 
@@ -860,7 +866,1043 @@
             gap: 6px;
         }
     }
+
+    /* ========================================================
+       Mobile Responsive Overrides (Desktop Untouched)
+       ======================================================== */
+    @media (max-width: 640px) {
+        .sn-plans-page {
+            width: 100%;
+            max-width: 100%;
+            padding: 0 0 1.75rem;
+        }
+
+        .sn-plans-page > *,
+        .sn-plans-grid > *,
+        .sn-status-strip-left > * {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .sn-plans-hero {
+            padding: 1.15rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 14px;
+        }
+
+        .sn-status-strip {
+            margin-top: 0.9rem;
+            padding-top: 0.85rem;
+            gap: 0.75rem;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sn-status-strip-left {
+            gap: 0.5rem;
+        }
+
+        .sn-status-shop,
+        .sn-status-plan,
+        .sn-status-date {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .sn-status-actions {
+            width: 100%;
+        }
+
+        .sn-btn-cancel-link {
+            width: 100%;
+            justify-content: center;
+            padding: 8px 12px;
+        }
+
+        .sn-plans-grid {
+            gap: 0.9rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .sn-card-main,
+        .sn-card-side {
+            border-radius: 14px;
+        }
+
+        .sn-card-badge-top {
+            position: static;
+            display: inline-flex;
+            align-self: flex-start;
+            border-radius: 0;
+            border-bottom-right-radius: 10px;
+            padding: 5px 14px;
+        }
+
+        .sn-card-header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 1.15rem 1rem 1rem;
+            gap: 0.85rem;
+        }
+
+        .sn-plan-meta {
+            flex: none;
+            width: 100%;
+        }
+
+        .sn-plan-title-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .sn-plan-desc {
+            font-size: 0.875rem;
+        }
+
+        .sn-plan-pricing-box {
+            text-align: left;
+            padding-top: 0.65rem;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .sn-price-row {
+            justify-content: flex-start;
+        }
+
+        .sn-amount {
+            font-size: 2.25rem;
+        }
+
+        .sn-divider {
+            margin: 0 1rem;
+        }
+
+        .sn-features-section {
+            padding: 1.15rem 1rem;
+        }
+
+        .sn-features-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .sn-card-cta-footer {
+            padding: 1.15rem 1rem;
+        }
+
+        .sn-btn-primary-prominent,
+        .sn-btn-current-active {
+            width: 100% !important;
+            max-width: 100% !important;
+            font-size: 0.9375rem !important;
+            padding: 0.85rem 1.25rem !important;
+            text-align: center;
+        }
+
+        .sn-cta-subtext {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .sn-side-header {
+            padding: 1.15rem 1rem 0.9rem;
+        }
+
+        .sn-side-breakdown {
+            padding: 1rem;
+            gap: 12px;
+        }
+
+        .sn-breakdown-details p code {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .sn-side-guarantee-box {
+            margin: 0 1rem 1rem;
+            padding: 12px;
+        }
+
+        .sn-plan-terms-bar {
+            margin: 0;
+            padding: 10px 1rem 1.15rem;
+            gap: 6px;
+        }
+
+        .sn-info-cards-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .sn-info-card {
+            padding: 1.1rem 1rem;
+            border-radius: 12px;
+        }
+
+        .sv-modal {
+            max-width: 100%;
+            border-radius: 14px;
+        }
+
+        .sv-modal-actions {
+            flex-direction: column-reverse;
+            gap: 8px;
+        }
+
+        .sv-modal-actions .sv-btn {
+            width: 100%;
+        }
+    }
+
+
+/* ==========================================
+   PLAN CARD - COMPACT SUBSCRIPTION DETAILS
+========================================== */
+
+/* Stretch the main plan card to match the sidebar height */
+.sn-plans-grid {
+    align-items: stretch;
+}
+
+.sn-card-main {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.sn-card-cta-footer {
+    margin-top: auto;
+}
+
+/* Compact subscription panel */
+.sn-card-subscription {
+    margin: 0 2.25rem 0.85rem;
+    padding: 10px 14px;
+    background: #f8faff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.sn-card-subscription-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.sn-subscription-eyebrow {
+    display: none;
+}
+
+.sn-card-subscription-heading h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.sn-card-subscription .sn-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    font-size: 0.65rem;
+    white-space: nowrap;
+}
+
+.sn-subscription-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5eaf5;
+}
+
+.sn-subscription-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sn-subscription-detail > span {
+    color: #94a3b8;
+    font-size: 0.57rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+}
+
+.sn-subscription-detail strong {
+    color: #1e293b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.sn-subscription-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #e5eaf5;
+}
+
+.sn-subscription-note {
+    color: #64748b;
+    font-size: 0.63rem;
+    line-height: 1.5;
+}
+
+.sn-subscription-inactive {
+    display: block;
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid #e5eaf5;
+}
+
+.sn-subscription-footer .sn-btn-cancel-link {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    font-size: 0.65rem;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .sn-card-subscription {
+        margin: 0 1.25rem 0.75rem;
+        padding: 10px 12px;
+    }
+
+    .sn-subscription-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px 12px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+    .sn-card-subscription {
+        margin: 0 1rem 0.75rem;
+        padding: 10px;
+    }
+
+    .sn-card-subscription-heading {
+        margin-bottom: 7px;
+    }
+
+    .sn-subscription-footer {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .sn-subscription-footer .sn-btn-cancel-link {
+        width: auto;
+        justify-content: center;
+    }
+}
+
+/* Small mobile: retain two columns for compactness */
+@media (max-width: 400px) {
+    .sn-subscription-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+
+/* =========================================================
+   SOCIALVIRE PLAN PAGE
+   Wishlist Guide Design System
+   Typography, Spacing & Card Refinement
+========================================================= */
+
+.sn-plans-page,
+.sn-plans-page * {
+    box-sizing: border-box;
+}
+
+.sn-plans-page {
+    --sn-ink: #202223;
+    --sn-subtle: #596273;
+    --sn-muted: #737b87;
+    --sn-border: #e7e9ef;
+    --sn-primary: #554be0;
+    --sn-primary-light: #f0efff;
+    --sn-success: #24a66a;
+
+    color: var(--sn-ink);
+    font-size: 13px;
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.sn-plans-hero {
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    background: #fff;
+    border: 1px solid var(--sn-border);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.sn-hero-heading {
+    margin: 0;
+    color: var(--sn-ink);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -.3px;
+}
+
+.sn-hero-subtitle {
+    margin: 5px 0 0;
+    color: #0f172a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   SUBSCRIPTION STATUS
+========================================================= */
+
+.sn-status-strip {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid #edf0f3;
+}
+
+.sn-status-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.sn-status-pill {
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sn-status-plan,
+.sn-status-shop,
+.sn-status-date {
+    color: #0f172a;
+    font-size: 12px;
+}
+
+.sn-status-plan strong,
+.sn-status-shop strong,
+.sn-status-date strong {
+    color: var(--sn-ink);
+    font-weight: 650;
+}
+
+/* =========================================================
+   MAIN PLAN GRID
+========================================================= */
+
+.sn-plans-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, .95fr);
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: stretch;
+}
+
+/* =========================================================
+   MAIN PLAN CARD
+========================================================= */
+
+.sn-card-main,
+.sn-card-side {
+    border-radius: 11px;
+    border: 1px solid var(--sn-border);
+    box-shadow: none;
+}
+
+.sn-card-main {
+    border-width: 1px;
+    overflow: hidden;
+}
+
+.sn-card-header {
+    padding: 27px 17px 13px;
+    gap: 12px;
+}
+
+.sn-plan-title-row {
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.sn-plan-name {
+    color: var(--sn-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -.2px;
+}
+
+.sn-pill-free-forever,
+.sn-pill-current {
+    font-size: 10px !important;
+    font-weight: 700;
+    padding: 4px 9px;
+}
+
+.sn-plan-desc {
+    margin-top: 5px;
+    color: #0f172a;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.sn-plan-pricing-box {
+    padding-top: 0;
+}
+
+.sn-price-row {
+    gap: 2px;
+}
+
+.sn-currency {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.sn-amount {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1.5px;
+}
+
+.sn-interval {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.sn-price-subtext {
+    font-size: 11px;
+}
+
+.sn-divider {
+    margin: 0 17px;
+    background: #edf0f3;
+}
+
+/* =========================================================
+   SUBSCRIPTION DETAILS
+========================================================= */
+
+.sn-card-subscription {
+    margin: 0 17px 12px;
+    padding: 11px 12px;
+    background: #fafbfc;
+    border: 1px solid var(--sn-border);
+    border-radius: 9px;
+}
+
+.sn-card-subscription-heading {
+    margin-bottom: 8px;
+}
+
+.sn-card-subscription-heading h3 {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sn-card-subscription .sn-status-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+}
+
+.sn-subscription-details-grid {
+    gap: 9px;
+    padding-top: 9px;
+}
+
+.sn-subscription-detail > span {
+    color: #858b95;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.sn-subscription-detail strong {
+    color: var(--sn-ink);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.sn-subscription-note {
+    color: #0f172a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   FEATURES SECTION
+========================================================= */
+
+.sn-features-section {
+    padding: 15px 17px;
+}
+
+.sn-features-heading {
+    margin-bottom: 12px;
+    color: var(--sn-ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.sn-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 15px;
+}
+
+.sn-feature-item {
+    gap: 9px;
+    align-items: center;
+}
+
+.sn-feature-icon {
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    background: #eaf8f0;
+    color: #24a66a;
+}
+
+.sn-feature-text {
+    color: #424853;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.sn-feature-text strong {
+    font-weight: 600;
+}
+
+/* =========================================================
+   MAIN CTA
+========================================================= */
+
+.sn-card-cta-footer {
+    padding: 15px 17px;
+    background: #fafbfc;
+    border-top: 1px solid #edf0f3;
+}
+
+.sn-btn-primary-prominent {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #554be0;
+    box-shadow: 0 2px 6px rgba(85, 75, 224, .15);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.sn-btn-primary-prominent:hover {
+    background: #4338ca;
+    box-shadow: 0 4px 10px rgba(85, 75, 224, .2);
+}
+
+.sn-cta-subtext {
+    margin-top: 9px;
+    font-size: 11px;
+    color: #0f172a;
+    line-height: 1.5;
+}
+
+.sn-btn-current-active {
+    min-height: 42px;
+    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+}
+
+/* =========================================================
+   RIGHT INFORMATION PANEL
+========================================================= */
+
+.sn-side-header {
+    padding: 15px 15px 12px;
+    background: #fff;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.sn-side-header h3 {
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+}
+
+.sn-side-header p {
+    font-size: 12px;
+    color: #0f172a;
+    line-height: 1.5;
+}
+
+.sn-side-breakdown {
+    padding: 13px 15px;
+    gap: 11px;
+}
+
+.sn-breakdown-item {
+    gap: 10px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #f0f1f4;
+}
+
+.sn-breakdown-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    background: var(--sn-primary-light);
+    color: var(--sn-primary);
+}
+
+.sn-breakdown-details h4 {
+    margin-bottom: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sn-breakdown-details p {
+    color: #0f172a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.sn-side-guarantee-box {
+    margin: 0 15px 13px;
+    padding: 11px;
+    border-radius: 9px;
+    background: #fafbfc;
+}
+
+.sn-side-guarantee-box h4 {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sn-side-guarantee-box p {
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.sn-plan-terms-bar {
+    padding: 10px 15px;
+    background: #fafbfc;
+}
+
+.sn-term-item {
+    padding: 7px 4px;
+    border-radius: 7px;
+}
+
+.sn-term-label {
+    font-size: 9px;
+}
+
+.sn-term-val {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   ADDITIONAL INFORMATION CARDS
+========================================================= */
+
+.sn-info-cards-grid {
+    gap: 10px;
+    margin-top: 0;
+}
+
+.sn-info-card {
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.sn-info-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(36, 35, 80, .05);
+}
+
+.sn-info-card-icon {
+    width: 33px;
+    height: 33px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: var(--sn-primary-light);
+    color: var(--sn-primary);
+}
+
+.sn-info-card h4 {
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sn-info-card p {
+    color: #0f172a;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+/* =========================================================
+   CANCELLATION MODAL
+========================================================= */
+
+.sv-modal {
+    border-radius: 12px;
+}
+
+.sv-modal-content {
+    padding: 17px;
+}
+
+.sv-modal h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.sv-modal p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sv-btn {
+    min-height: 36px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1024px) {
+    .sn-plans-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .sn-info-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .sn-plans-page {
+        padding: 0 0 18px;
+    }
+
+    .sn-plans-hero {
+        padding: 13px;
+        margin-bottom: 11px;
+        border-radius: 10px;
+    }
+
+    .sn-hero-heading {
+        font-size: 16px;
+    }
+
+    .sn-hero-subtitle {
+        font-size: 11.5px;
+    }
+
+    .sn-plans-grid {
+        gap: 11px;
+        margin-bottom: 12px;
+    }
+
+    .sn-card-main,
+    .sn-card-side {
+        border-radius: 10px;
+    }
+
+    .sn-card-header {
+        padding: 13px;
+        gap: 11px;
+    }
+
+    .sn-plan-title-row {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .sn-plan-name {
+        font-size: 15px;
+    }
+
+    .sn-plan-desc {
+        font-size: 11.5px;
+    }
+
+    .sn-amount {
+        font-size: 31px;
+    }
+
+    .sn-currency {
+        font-size: 17px;
+    }
+
+    .sn-interval {
+        font-size: 11px;
+    }
+
+    .sn-card-subscription {
+        margin: 0 13px 11px;
+        padding: 10px;
+    }
+
+    .sn-subscription-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .sn-subscription-detail strong {
+        font-size: 11px;
+    }
+
+    .sn-divider {
+        margin: 0 13px;
+    }
+
+    .sn-features-section {
+        padding: 13px;
+    }
+
+    .sn-features-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .sn-feature-text {
+        font-size: 12px;
+    }
+
+    .sn-card-cta-footer {
+        padding: 13px;
+    }
+
+    .sn-btn-primary-prominent,
+    .sn-btn-current-active {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 41px;
+        font-size: 12px !important;
+    }
+
+    .sn-cta-subtext {
+        font-size: 10.5px;
+    }
+
+    .sn-side-header {
+        padding: 13px;
+    }
+
+    .sn-side-header h3 {
+        font-size: 14px;
+    }
+
+    .sn-side-breakdown {
+        padding: 12px 13px;
+    }
+
+    .sn-side-guarantee-box {
+        margin: 0 13px 12px;
+    }
+
+    .sn-plan-terms-bar {
+        padding: 10px 13px;
+    }
+
+    .sn-info-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .sn-info-card {
+        padding: 13px;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .sn-amount {
+        font-size: 28px;
+    }
+
+    .sn-plan-title-row {
+        align-items: flex-start;
+    }
+
+    .sn-status-strip-left {
+        gap: 7px;
+    }
+
+    .sn-subscription-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .sn-info-card,
+    .sn-btn-primary-prominent {
+        transition: none !important;
+    }
+}
+
+/* Sticky Plan Page Header - Desktop */
+@media (min-width: 641px) {
+    .sn-plans-hero {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background:rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(28px);
+        border: 1px solid #e7e9ef;
+        box-shadow: 0 2px 8px rgba(32, 34, 35, 0.06);
+    }
+}
+
+
 </style>
+
 
 <div class="sn-plans-page">
     {{-- Full-width Page Header --}}
@@ -882,38 +1924,6 @@
 
         <h2 class="sn-hero-heading">Choose Your Plan</h2>
         <p class="sn-hero-subtitle">Get full access to everything Socialvire offers.</p>
-
-        {{-- Current Subscription State Banner --}}
-        <div class="sn-status-strip" aria-label="Current Subscription Status">
-            <div class="sn-status-strip-left">
-                <span class="sn-status-kicker">Your subscription</span>
-                <span class="sn-status-pill" style="background: {{ $statusBg }}; border-color: {{ $statusBorder }}; color: {{ $statusColor }};">
-                    <span class="sn-status-dot" style="background: {{ $statusDot }};"></span>
-                    {{ $statusLabel }}
-                </span>
-                @if($hasVerifiedSubscription && $currentPlan)
-                    <span class="sn-status-plan">
-                        Plan: <strong>{{ $currentPlan->name }}</strong>
-                    </span>
-                @endif
-                <span class="sn-status-shop" title="{{ $shop }}">
-                    Store: <strong>{{ $shop }}</strong>
-                </span>
-                @if($activatedDateStr)
-                    <span class="sn-status-date">
-                        Activated: <strong>{{ $activatedDateStr }}</strong>
-                    </span>
-                @endif
-            </div>
-
-            @if($hasVerifiedSubscription)
-                <div class="sn-status-actions">
-                    <button type="button" onclick="openCancelModal()" class="sn-btn-cancel-link">
-                        Cancel subscription
-                    </button>
-                </div>
-            @endif
-        </div>
     </header>
 
     {{-- Desktop Two-Column Layout --}}
@@ -921,9 +1931,8 @@
         <article class="sn-card-main" aria-labelledby="planTitle">
             @if($hasVerifiedSubscription)
                 <div class="sn-card-badge-top" style="background:#0284c7; color:#ffffff;">Current Plan</div>
-            @else
-                <div class="sn-card-badge-top">Everything Included</div>
             @endif
+
 
             <div class="sn-card-header">
                 <div class="sn-plan-meta">
@@ -947,9 +1956,86 @@
                         <span class="sn-amount">{{ $hasVerifiedSubscription && $currentPlan && (float)$currentPlan->price > 0 ? (int)$currentPlan->price : '0' }}</span>
                         <span class="sn-interval">/ Forever</span>
                     </div>
-                    <span class="sn-price-subtext">Free Forever &middot; No Credit Card Required</span>
+                    <!-- <span class="sn-price-subtext">Free Forever &middot; No Credit Card Required</span> -->
                 </div>
             </div>
+
+
+{{-- Current Subscription Details --}}
+<section class="sn-card-subscription"
+         aria-label="Subscription Details">
+
+    <div class="sn-card-subscription-heading">
+
+        <div>
+            <span class="sn-subscription-eyebrow">
+                SUBSCRIPTION OVERVIEW
+            </span>
+            <h3>Subscription Details</h3>
+        </div>
+
+        <span class="sn-status-pill"
+              style="background:{{ $statusBg }};
+                     border-color:{{ $statusBorder }};
+                     color:{{ $statusColor }};">
+
+            <span class="sn-status-dot"
+                  style="background:{{ $statusDot }};">
+            </span>
+
+            {{ $statusLabel }}
+        </span>
+
+    </div>
+
+    <div class="sn-subscription-details-grid">
+
+        <div class="sn-subscription-detail">
+            <span>PLAN</span>
+            <strong>
+                {{ $currentPlan?->name ?? 'Socialvire Free' }}
+            </strong>
+        </div>
+
+        <div class="sn-subscription-detail">
+            <span>CONNECTED STORE</span>
+            <strong title="{{ $shop }}">{{ $shop }}</strong>
+        </div>
+
+        <div class="sn-subscription-detail">
+            <span>ACTIVATED ON</span>
+            <strong>{{ $activatedDateStr ?? 'Not activated' }}</strong>
+        </div>
+
+        <div class="sn-subscription-detail">
+            <span>ACCESS STATUS</span>
+            <strong>{{ $hasVerifiedSubscription ? 'Full Access' : $statusLabel }}</strong>
+        </div>
+
+    </div>
+
+    @if($hasVerifiedSubscription)
+        <div class="sn-subscription-footer">
+
+            <span class="sn-subscription-note">
+                Your plan is managed through Shopify App Pricing.
+            </span>
+
+            <button type="button"
+                    onclick="openCancelModal()"
+                    class="sn-btn-cancel-link">
+                Cancel subscription
+            </button>
+
+        </div>
+    @else
+        <p class="sn-subscription-note sn-subscription-inactive">
+            {{ $statusNotice }}
+        </p>
+    @endif
+
+</section>
+
 
             <div class="sn-divider"></div>
 

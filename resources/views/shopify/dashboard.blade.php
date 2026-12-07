@@ -61,6 +61,14 @@
         display: flex;
         flex-direction: column;
         gap: 1rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sn-dash-wrap > * {
+        min-width: 0;
+        max-width: 100%;
     }
 
     .sn-dashboard-header-actions {
@@ -71,6 +79,7 @@
         width: 100%;
         max-width: 100%;
         margin-left: auto;
+        box-sizing: border-box;
     }
 
     .sn-dashboard-header-row {
@@ -86,6 +95,8 @@
     .sn-dashboard-header-row .btn,
     .sn-dashboard-header-row .sn-embed-status {
         flex: 0 0 auto;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .sn-dashboard-header-row-secondary .btn {
@@ -108,63 +119,6 @@
         opacity: 0.65;
         cursor: not-allowed;
     }
-
-    @media (max-width: 900px) {
-        .sn-dashboard-header-actions {
-            align-items: flex-start;
-        }
-
-        .sn-dashboard-header-row {
-            justify-content: flex-start;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .sn-dashboard-header-row {
-            gap: 6px;
-        }
-
-        .sn-dashboard-header-row .btn {
-            white-space: normal;
-        }
-    }
-
-    /* Dashboard header actions: explicit rows keep both rows on the same left edge. */
-    /* .sn-dashboard-header-actions {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
-            width: max-content;
-            max-width: 100%;
-            margin-left: auto;
-        } */
-
-    /* .sn-dashboard-header-row {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            flex-wrap: nowrap;
-            gap: 8px;
-            min-height: 32px;
-        } */
-
-    /* .sn-dashboard-header-row .btn,
-        .sn-dashboard-header-row .sn-embed-status {
-            flex: 0 0 auto;
-        }
-
-        @media (max-width: 900px) {
-            .sn-dashboard-header-row {
-                flex-wrap: wrap;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .sn-dashboard-header-row {
-                width: 100%;
-            }
-        } */
 
     [hidden] {
         display: none !important;
@@ -207,20 +161,13 @@
         /* Soft Rose Tint */
         color: #881337;
         /* Deep Crimson Text (High Contrast) */
+        box-sizing: border-box;
     }
-
 
     .sn-embed-warning p {
         margin: .2rem 0 0;
         font-size: .8rem;
         color: #92400e;
-    }
-
-    @media (max-width: 640px) {
-        .sn-embed-warning {
-            align-items: flex-start;
-            flex-direction: column;
-        }
     }
 
     .sn-card {
@@ -247,6 +194,7 @@
         white-space: nowrap;
         overflow: hidden;
         box-sizing: border-box;
+        min-width: 0;
     }
 
     .sn-metric-label {
@@ -267,6 +215,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         flex-shrink: 0;
+        min-width: 0;
     }
 
     .sn-metric-val {
@@ -312,12 +261,15 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        min-width: 0;
     }
 
     .sn-feature-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
         margin-bottom: 0.5rem;
     }
 
@@ -335,6 +287,7 @@
         background: #e4f8ed;
         padding: 0.15rem 0.5rem;
         border-radius: 4px;
+        white-space: nowrap;
     }
 
     .sn-badge-off {
@@ -344,6 +297,7 @@
         background: #f1f2f4;
         padding: 0.15rem 0.5rem;
         border-radius: 4px;
+        white-space: nowrap;
     }
 
     .sn-feature-desc {
@@ -383,6 +337,8 @@
         background: #f1f2f4;
         padding: 2px;
         border-radius: 6px;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .sn-seg-btn {
@@ -395,6 +351,7 @@
         border-radius: 4px;
         cursor: pointer;
         transition: all 0.15s ease;
+        white-space: nowrap;
     }
 
     .sn-seg-btn.active {
@@ -414,6 +371,7 @@
         border-radius: 4px;
         cursor: pointer;
         transition: all 0.15s ease;
+        white-space: nowrap;
     }
 
     .sn-date-btn.active {
@@ -429,6 +387,11 @@
         gap: 0.75rem;
     }
 
+    .sn-charts-grid > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .sn-chart-card {
         padding: 1rem 1.125rem;
     }
@@ -437,6 +400,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
         margin-bottom: 0.75rem;
     }
 
@@ -461,7 +426,15 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
         margin-bottom: 0.75rem;
+    }
+
+    .sn-table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
     }
 
     .sn-table {
@@ -479,6 +452,7 @@
         letter-spacing: 0.05em;
         color: #000000;
         border-bottom: 1px solid #e1e3e5;
+        white-space: nowrap;
     }
 
     .sn-table td {
@@ -492,6 +466,7 @@
         border-bottom: none;
     }
 
+    /* Tablet Breakpoint */
     @media (max-width: 1024px) {
         .sn-metric-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -506,15 +481,274 @@
         }
     }
 
+    @media (max-width: 900px) {
+        .sn-dashboard-header-actions {
+            align-items: flex-start;
+        }
+
+        .sn-dashboard-header-row {
+            justify-content: flex-start;
+        }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 768px) {
+        .sn-table {
+            min-width: 600px;
+        }
+    }
+
     @media (max-width: 640px) {
+        .sn-dash-wrap {
+            gap: 0.75rem;
+        }
+
+        /* Make Dashboard header non-sticky on mobile only */
+        header:has(.sn-dashboard-header-actions),
+        .topbar:has(.sn-dashboard-header-actions),
+        .top-header:has(.sn-dashboard-header-actions),
+        .page-header:has(.sn-dashboard-header-actions),
+        .app-header:has(.sn-dashboard-header-actions),
+        .header:has(.sn-dashboard-header-actions),
+        *:has(> .top-actions .sn-dashboard-header-actions),
+        *:has(> * > .top-actions .sn-dashboard-header-actions) {
+            position: static !important;
+            top: auto !important;
+        }
+
+        /* Normal responsive buttons & badges on mobile */
+        .sn-dashboard-header-actions {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .sn-dashboard-header-row {
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 6px;
+        }
+
+        .sn-dashboard-header-row .btn,
+        .sn-dashboard-header-row .sn-embed-status {
+            width: auto;
+            height: auto;
+            white-space: normal;
+        }
+
+        /* Hide Setup Wishlist button on mobile */
+        #wishlist-setup-btn {
+            display: none !important;
+        }
+
+        .sn-embed-warning {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 0.875rem 1rem;
+            gap: 0.75rem;
+        }
+
+        .sn-embed-warning .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .sn-plan-banner {
+            padding: 12px !important;
+            gap: 10px !important;
+        }
+
+        .sn-plan-banner-btn {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+
         .sn-metric-grid {
             grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .sn-metric-card {
+            padding: 0.65rem 0.85rem;
+        }
+
+        .sn-metric-card #sn-top-platform-name {
+            max-width: 120px !important;
+        }
+
+        .sn-feature-card {
+            padding: 0.875rem 1rem;
         }
 
         .sn-filter-bar {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
+            padding: 0.75rem;
+            gap: 0.65rem;
         }
+
+        .sn-filter-left,
+        .sn-filter-right {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.5rem !important;
+        }
+
+        .sn-seg-control {
+            width: 100%;
+            display: flex;
+        }
+
+        .sn-seg-btn {
+            flex: 1 1 0;
+            text-align: center;
+            padding: 0.35rem 0.4rem;
+            font-size: 0.72rem;
+        }
+
+        #sn-date-range-pills {
+            width: 100%;
+            display: flex !important;
+            flex-wrap: wrap;
+        }
+
+        .sn-date-btn {
+            flex: 1 1 auto;
+            text-align: center;
+            padding: 0.35rem 0.45rem;
+        }
+
+        #sn-custom-date-box {
+            width: 100%;
+            flex-wrap: wrap;
+            margin-left: 0 !important;
+            gap: 0.4rem !important;
+        }
+
+        #sn-custom-date-box input[type="date"] {
+            flex: 1 1 120px;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        #sn-apply-custom-date {
+            width: 100%;
+            padding: 0.35rem 0.6rem !important;
+        }
+
+        #sn-range-label {
+            margin-left: 0 !important;
+        }
+
+        .sn-charts-pad {
+            padding: 0.75rem !important;
+        }
+
+        .sn-chart-box {
+            padding: 0.75rem !important;
+        }
+
+        .sn-table-card {
+            padding: 0.75rem;
+        }
+
+        /* Mobile Accordion / Dropdown Table for Link Performance */
+        .sn-table-scroll {
+            overflow-x: visible;
+        }
+
+        .sn-table {
+            min-width: 0 !important;
+            width: 100%;
+            display: block;
+        }
+
+        .sn-table thead {
+            display: none;
+        }
+
+        .sn-table tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .sn-table tr.sn-perf-row {
+            display: block;
+            border: 1px solid #e1e3e5;
+            border-radius: 8px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        /* Dropdown Header (Link Name + Icon + Chevron) */
+        .sn-table tr.sn-perf-row td:first-child {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 2.25rem 0.65rem 0.75rem;
+            border-bottom: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sn-table tr.sn-perf-row td:first-child::after {
+            content: "";
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid #5c5f62;
+            border-bottom: 2px solid #5c5f62;
+            transform: translateY(-65%) rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+
+        .sn-table tr.sn-perf-row.is-open td:first-child::after {
+            transform: translateY(-35%) rotate(-135deg);
+        }
+
+        /* Dropdown Body (Hidden by default) */
+        .sn-table tr.sn-perf-row td:not(:first-child) {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.75rem;
+            border-top: 1px solid #f1f2f4;
+            border-bottom: none;
+            background: #f9fafb;
+            text-align: right !important;
+        }
+
+        .sn-table tr.sn-perf-row.is-open td:not(:first-child) {
+            display: flex;
+        }
+
+        /* Row Labels inside Dropdown */
+        .sn-table tr.sn-perf-row td:not(:first-child)::before {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #5c5f62;
+            text-align: left;
+            margin-right: 0.75rem;
+        }
+
+        .sn-table tr.sn-perf-row td:nth-child(2)::before { content: "Platform"; }
+        .sn-table tr.sn-perf-row td:nth-child(3)::before { content: "Status"; }
+        .sn-table tr.sn-perf-row td:nth-child(4)::before { content: "Total Clicks"; }
+        .sn-table tr.sn-perf-row td:nth-child(5)::before { content: "This Week"; }
+        .sn-table tr.sn-perf-row td:nth-child(6)::before { content: "Last Click"; }
     }
 </style>
 
@@ -544,7 +778,7 @@
     @endphp
 
     @if(!$isSubActive)
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 0.5rem; flex-wrap: wrap;">
+    <div class="sn-plan-banner" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <span style="display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px;">
                 {{ $displayPlanName }}
@@ -557,7 +791,7 @@
                 @endif
             </span>
         </div>
-        <a href="{{ route('shopify.plans.index', array_filter(['shop' => $shop, 'host' => $host])) }}" class="btn btn-primary btn-sm" style="flex-shrink: 0;">
+        <a href="{{ route('shopify.plans.index', array_filter(['shop' => $shop, 'host' => $host])) }}" class="btn btn-primary btn-sm sn-plan-banner-btn" style="flex-shrink: 0;">
             Upgrade to Pro
         </a>
     </div>
@@ -678,7 +912,7 @@
     <div id="sn-analytics-section" class="sn-card" style="padding: 0; overflow: hidden;">
         <!-- Filter Bar -->
         <div class="sn-filter-bar">
-            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div class="sn-filter-left" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                 <span style="font-size: 0.8125rem; font-weight: 700; color: #202223;">Click Analytics</span>
                 <!-- Event Type Tabs -->
                 <div class="sn-seg-control" id="sn-event-type-tabs">
@@ -689,7 +923,7 @@
             </div>
 
             <!-- Date Range Filters -->
-            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <div class="sn-filter-right" style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
                 <div id="sn-date-range-pills" style="display: inline-flex; gap: 0.25rem;">
                     <button type="button" class="sn-date-btn active" data-range="last_7_days">7 Days</button>
                     <button type="button" class="sn-date-btn" data-range="last_30_days">30 Days</button>
@@ -712,10 +946,10 @@
         </div>
 
         <!-- Charts Container -->
-        <div style="padding: 1rem 1.125rem;">
+        <div class="sn-charts-pad" style="padding: 1rem 1.125rem;">
             <div class="sn-charts-grid">
                 <!-- Weekly Clicks Bar Chart -->
-                <div style="border: 1px solid #f1f2f4; border-radius: 6px; padding: 0.875rem 1rem;">
+                <div class="sn-chart-box" style="border: 1px solid #f1f2f4; border-radius: 6px; padding: 0.875rem 1rem;">
                     <div class="sn-chart-head">
                         <div>
                             <h4 class="sn-chart-title">Weekly Clicks</h4>
@@ -735,7 +969,7 @@
                 </div>
 
                 <!-- Platform Distribution Doughnut Chart -->
-                <div style="border: 1px solid #f1f2f4; border-radius: 6px; padding: 0.875rem 1rem;">
+                <div class="sn-chart-box" style="border: 1px solid #f1f2f4; border-radius: 6px; padding: 0.875rem 1rem;">
                     <div class="sn-chart-head">
                         <div>
                             <h4 class="sn-chart-title">Clicks by Platform</h4>
@@ -778,7 +1012,7 @@
             <span style="font-size: 0.75rem; color:  #000000;" id="sn-table-count">{{ count($analyticsData['social_links']['links']) }} links tracked</span>
         </div>
 
-        <div style="overflow-x: auto;">
+        <div class="sn-table-scroll">
             <table class="sn-table">
                 <thead>
                     <tr>
@@ -1134,15 +1368,21 @@
             initWeeklyChart(w);
             initPlatformChart(data.platform_chart || {});
 
-            // Update performance table
+            // Update performance table (preserving open mobile accordion rows)
             const links = (data.social_links && data.social_links.links) ? data.social_links.links : [];
             if (tableCount) tableCount.textContent = links.length + ' links tracked';
 
             if (tbody) {
+                const openIndexes = [];
+                tbody.querySelectorAll('tr.sn-perf-row').forEach(function(row, idx) {
+                    if (row.classList.contains('is-open')) openIndexes.push(idx);
+                });
+
                 if (links.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="6" style="padding: 1.5rem; text-align: center; color:  #000000; font-size: 0.8125rem;">No social links configured yet. Click "Add Social Link" above to start.</td></tr>';
                 } else {
-                    tbody.innerHTML = links.map(function(item) {
+                    tbody.innerHTML = links.map(function(item, idx) {
+                        const isOpenClass = openIndexes.includes(idx) ? ' is-open' : '';
                         const badge = item.is_deleted ?
                             '<span class="sn-badge-off" style="color: #991b1b; background: #fef2f2;">Archived</span>' :
                             (item.is_active ?
@@ -1153,7 +1393,7 @@
                         const isNever = item.last_clicked_formatted === 'Never';
                         const iconContent = item.icon_html || item.icon_svg || ('<span style="font-weight: 700; font-size: 0.6875rem;">' + escapeHtml((item.platform || '').slice(0, 2).toUpperCase()) + '</span>');
 
-                        return '<tr class="sn-perf-row">' +
+                        return '<tr class="sn-perf-row' + isOpenClass + '">' +
                             '<td>' +
                             '<div style="display: flex; align-items: center; gap: 0.5rem;">' +
                             '<div style="width: 26px; height: 26px; border-radius: 6px; background: ' + (item.brand_color || '#4f46e5') + '; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">' +
@@ -1341,8 +1581,6 @@
             }
         }
 
-       
-        
         async function checkWishlistStatus() {
             if (!wishlistBtn || !wishlistBtn.dataset.statusUrl || inFlightWishlistCheck) {
                 return;
@@ -1408,8 +1646,6 @@
                 inFlightWishlistCheck = false;
             }
         }
-
-
 
         if (wishlistBtn && !wishlistBtn._boundWishlist) {
             wishlistBtn._boundWishlist = true;
@@ -1489,6 +1725,17 @@
                     AppNotice.error(error.message || 'Wishlist setup failed. Please try again.', 'Wishlist Setup Failed');
                     setWishlistUI(currentWishlistStatus !== 'unknown' ? currentWishlistStatus : 'not_configured');
                 }
+            });
+        }
+
+        // Mobile accordion toggle for Link Performance table
+        if (tbody && !tbody._boundAccordion) {
+            tbody._boundAccordion = true;
+            tbody.addEventListener('click', function(e) {
+                if (window.innerWidth > 640) return;
+                const row = e.target.closest('tr.sn-perf-row');
+                if (!row) return;
+                row.classList.toggle('is-open');
             });
         }
 

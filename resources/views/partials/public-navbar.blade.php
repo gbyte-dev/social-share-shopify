@@ -184,7 +184,7 @@
 
         <div class="nav-actions">
             <a href="{{ route('home') }}#how-it-works" class="btn btn-primary">
-                <span>Get Started</span>
+                <span>Install Now</span>
             </a>
 
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Open navigation menu">
@@ -204,7 +204,7 @@
             <a href="{{ route('home') }}#pricing" class="nav-link">Pricing</a>
             <a href="{{ route('home') }}#faq" class="nav-link">FAQ</a>
             <a href="{{ route('support.public') }}" class="nav-link">Support</a>
-            <a href="{{ route('home') }}#how-it-works" class="btn btn-primary" style="margin-top: 0.5rem;">Get Started</a>
+            <a href="{{ route('home') }}#how-it-works" class="btn btn-primary" style="margin-top: 0.5rem;">Install Now</a>
         </div>
     </header>
 <script>

@@ -86,53 +86,116 @@ class ShopifyWebhookController extends Controller
      *
      * @param  array<string, mixed>  $data
      */
-    protected function handleAppUninstalled(?string $shop, array $data = [], ?string $triggeredAt = null): JsonResponse
-    {
-        $rawDomain = $shop ?: ($data['domain'] ?? $data['myshopify_domain'] ?? null);
-        $canonicalShop = $this->shopifyService->normalizeShopDomain($rawDomain);
+    
+        protected function handleAppUninstalled(
+            ?string $shop,
+            array $data = [],
+            ?string $triggeredAt = null
+        ): JsonResponse {
+            $rawDomain = $shop ?: (
+                $data['domain'] ?? $data['myshopify_domain'] ?? null
+            );
 
-        if (! $canonicalShop) {
-            return response()->json(['status' => 'error', 'message' => 'Missing or invalid shop domain'], 400);
-        }
+            $canonicalShop = $this->shopifyService->normalizeShopDomain($rawDomain);
 
-        $store = ShopifyStore::where('shop', $canonicalShop)->first();
-
-        if (! $store) {
-            Log::info("Uninstall webhook received for unknown store: {$canonicalShop}");
-
-            return response()->json(['status' => 'success', 'message' => 'Store not found']);
-        }
-
-        // Idempotency: If the store is already uninstalled, do not overwrite timestamp or re-process
-        if (! $store->is_active && $store->uninstalled_at !== null) {
-            Log::info("Uninstall webhook ignored: store already uninstalled: {$canonicalShop}");
-
-            return response()->json(['status' => 'success', 'message' => 'Store already uninstalled']);
-        }
-
-        // Stale event protection: If the store was reinstalled AFTER this webhook was triggered, ignore it
-        if ($triggeredAt) {
-            try {
-                $webhookTime = Carbon::parse($triggeredAt);
-                if ($store->installed_at && $webhookTime->lt($store->installed_at)) {
-                    Log::warning('Stale uninstall webhook ignored: store reinstalled after webhook event', [
-                        'shop' => $canonicalShop,
-                        'webhook_triggered_at' => $webhookTime->toIso8601String(),
-                        'installed_at' => $store->installed_at->toIso8601String(),
-                    ]);
-
-                    return response()->json(['status' => 'success', 'message' => 'Stale webhook ignored']);
-                }
-            } catch (\Throwable) {
-                // If timestamp cannot be parsed, continue safely
+            if (! $canonicalShop) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Missing or invalid shop domain',
+                ], 400);
             }
+
+            $store = ShopifyStore::where('shop', $canonicalShop)->first();
+
+            if (! $store) {
+                Log::info('[UninstallWebhook] Unknown store', [
+                    'shop' => $canonicalShop,
+                ]);
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Store not found',
+                ]);
+            }
+
+            // Reject stale uninstall events.
+            if ($triggeredAt) {
+                try {
+                    $webhookTime = Carbon::parse($triggeredAt);
+
+                    if (
+                        $store->installed_at
+                        && $webhookTime->lt($store->installed_at)
+                    ) {
+                        Log::warning('[UninstallWebhook] Stale event ignored', [
+                            'shop' => $canonicalShop,
+                            'webhook_triggered_at' => $webhookTime->toIso8601String(),
+                            'installed_at' => $store->installed_at->toIso8601String(),
+                        ]);
+
+                        return response()->json([
+                            'status' => 'success',
+                            'message' => 'Stale webhook ignored',
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('[UninstallWebhook] Invalid webhook timestamp', [
+                        'shop' => $canonicalShop,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            // Perform local-only subscription cleanup.
+            // Shopify automatically handles app subscription cancellation on uninstall.
+            $cleanupSucceeded = false;
+
+            try {
+                $pricingService = app(\App\Services\ShopifyPricingService::class);
+
+                $cancelledCount = $pricingService->syncUninstalledSubscriptionLocally(
+                    $store
+                );
+
+                $cleanupSucceeded = true;
+
+                Log::info('[UninstallWebhook] Subscription cleanup completed', [
+                    'shop' => $canonicalShop,
+                    'store_id' => $store->id,
+                    'local_cancelled_count' => $cancelledCount,
+                    'cancellation_source' => 'app_uninstall',
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('[UninstallWebhook] Subscription cleanup failed', [
+                    'shop' => $canonicalShop,
+                    'store_id' => $store->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            // Mark store uninstalled without overwriting the original timestamp.
+            if ($store->is_active || $store->uninstalled_at === null) {
+                $store->markUninstalled();
+
+                Log::info('[UninstallWebhook] Store marked as uninstalled', [
+                    'shop' => $canonicalShop,
+                    'store_id' => $store->id,
+                ]);
+            }
+
+            // Return 500 if cleanup failed so Shopify can retry the webhook.
+            if (! $cleanupSucceeded) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Subscription cleanup failed; webhook retry required',
+                ], 500);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Uninstall webhook processed',
+            ]);
         }
-
-        $store->markUninstalled();
-        Log::info("Store marked as uninstalled: {$canonicalShop}");
-
-        return response()->json(['status' => 'success', 'message' => 'Store marked uninstalled']);
-    }
 
     /**
      * Process app_subscriptions/update webhook from Shopify.
@@ -168,33 +231,83 @@ class ShopifyWebhookController extends Controller
 
         $subscriptionService = app(SubscriptionService::class);
 
+        
         if (in_array($rawStatus, ['CANCELLED', 'EXPIRED', 'DECLINED', 'FROZEN'], true)) {
-            // Find existing active Pro subscription matching charge ID or store
-            $query = ShopSubscription::where('shop_id', $store->id)
-                ->where('status', ShopSubscription::STATUS_ACTIVE);
 
-            if (! empty($chargeId)) {
-                $query->where('shopify_charge_id', (string) $chargeId);
+            if (empty($chargeId)) {
+                Log::warning('[BillingWebhook] Cancellation event missing charge ID', [
+                    'shop' => $canonicalShop,
+                    'shopify_status' => $rawStatus,
+                ]);
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Cancellation event ignored: missing charge ID',
+                ]);
             }
 
-            $affected = $query->update([
-                'status' => ShopSubscription::STATUS_CANCELLED,
-                'cancelled_at' => now(),
-            ]);
+            $affected = DB::transaction(function () use (
+                $store,
+                $chargeId,
+                $rawStatus
+            ): int {
+                $subscriptions = ShopSubscription::where('shop_id', $store->id)
+                    ->where('shopify_charge_id', (string) $chargeId)
+                    ->whereIn('status', [
+                        ShopSubscription::STATUS_ACTIVE,
+                        ShopSubscription::STATUS_PENDING,
+                    ])
+                    ->lockForUpdate()
+                    ->get();
 
-            // Clear store plan_name to unassigned state and clear verification caches
-            $store->update(['plan_name' => null]);
-            app(ShopifyPricingService::class)->invalidateStoreSubscriptionCache($store);
-            Cache::forget("shopify:store:{$store->id}:subscription:verified");
+                foreach ($subscriptions as $subscription) {
+                    $metadata = $subscription->metadata ?? [];
 
-            Log::info('Handled subscription cancellation/expiration via webhook', [
+                    if (is_string($metadata)) {
+                        $metadata = json_decode($metadata, true) ?: [];
+                    }
+
+                    $metadata['cancellation_source'] ??= 'shopify_webhook';
+
+                    $subscription->update([
+                        'status' => ShopSubscription::STATUS_CANCELLED,
+                        'cancelled_at' => $subscription->cancelled_at ?? now(),
+                        'cancel_at_period_end' => false,
+                        'metadata' => $metadata,
+                    ]);
+                }
+
+                $hasActiveSubscription = ShopSubscription::where('shop_id', $store->id)
+                    ->where('status', ShopSubscription::STATUS_ACTIVE)
+                    ->exists();
+
+                if ($subscriptions->isNotEmpty() && ! $hasActiveSubscription) {
+                    $store->update(['plan_name' => null]);
+                }
+
+                return $subscriptions->count();
+            });
+
+            if ($affected > 0) {
+                app(ShopifyPricingService::class)
+                    ->invalidateStoreSubscriptionCache($store);
+            }
+
+            Log::info('[BillingWebhook] Subscription cancellation processed', [
                 'shop' => $canonicalShop,
                 'charge_id' => $chargeId,
+                'shopify_status' => $rawStatus,
                 'affected_subscriptions' => $affected,
             ]);
 
-            return response()->json(['status' => 'success', 'message' => 'Subscription cancelled and store reverted to unassigned free tier']);
+            return response()->json([
+                'status' => 'success',
+                'message' => $affected > 0
+                    ? 'Subscription cancellation synchronized'
+                    : 'No matching active subscription found',
+            ]);
         }
+
 
         if ($rawStatus === 'ACTIVE') {
             $subName = (string) ($appSub['name'] ?? '');
@@ -278,7 +391,7 @@ class ShopifyWebhookController extends Controller
             return response()->json(['status' => 'success', 'message' => 'Subscription verified active']);
         }
 
-        return response()->json(['status' => 'success', 'message' => 'Webhook received with status: '.$rawStatus]);
+        return response()->json(['status' => 'success', 'message' => 'Webhook received with status: ' . $rawStatus]);
     }
 
     /**
@@ -330,7 +443,7 @@ class ShopifyWebhookController extends Controller
             'shop' => $store->shop,
             'customer_id' => $customerId,
             'requested_at' => now()->toIso8601String(),
-            'wishlist_items' => $wishlistItems->map(fn (WishlistItem $item) => $item->toStorefrontArray())->values()->all(),
+            'wishlist_items' => $wishlistItems->map(fn(WishlistItem $item) => $item->toStorefrontArray())->values()->all(),
             'record_count' => $wishlistItems->count(),
         ];
 

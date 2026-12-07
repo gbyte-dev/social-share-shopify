@@ -136,17 +136,78 @@ class SubscriptionService
     /**
      * Idempotently assign permanent Free subscription to a store.
      */
+    // public function assignFreeSubscription(ShopifyStore|int $shop): ShopSubscription
+    // {
+    //     $store = $shop instanceof ShopifyStore ? $shop : ShopifyStore::findOrFail($shop);
+
+    //     return DB::transaction(function () use ($store): ShopSubscription {
+    //         $freePlan = Plan::where('slug', 'free')->where('is_active', true)->first()
+    //             ?? Plan::where('price', '<=', 0)->where('is_active', true)->first()
+    //             ?? Plan::where('slug', 'free')->first()
+    //             ?? Plan::where('price', '<=', 0)->firstOrFail();
+
+    //         // Check if store already has a valid active subscription
+    //         $existingActive = ShopSubscription::with('plan')
+    //             ->where('shop_id', $store->id)
+    //             ->where('status', ShopSubscription::STATUS_ACTIVE)
+    //             ->where(function ($q): void {
+    //                 $q->whereNull('current_period_end')
+    //                     ->orWhere('current_period_end', '>', now());
+    //             })
+    //             ->whereHas('plan', fn($q) => $q->where('is_active', true))
+    //             ->latest('id')
+    //             ->first();
+
+    //         if ($existingActive) {
+    //             return $existingActive;
+    //         }
+
+    //         // Create permanent Free subscription
+    //         $subscription = ShopSubscription::create([
+    //             'shop_id' => $store->id,
+    //             'plan_id' => $freePlan->id,
+    //             'status' => ShopSubscription::STATUS_ACTIVE,
+    //             'cancel_at_period_end' => false,
+    //             'cancelled_at' => null,
+    //             'activated_at' => now(),
+    //             'current_period_start' => now(),
+    //             'current_period_end' => null,
+    //             'metadata' => ['source' => 'auto_free_assignment'],
+    //         ]);
+
+    //         $store->update(['plan_name' => $freePlan->name]);
+
+    //         Log::info('Assigned permanent Free subscription to store', [
+    //             'shop' => $store->shop,
+    //             'subscription_id' => $subscription->id,
+    //         ]);
+
+    //         return $subscription->load('plan');
+    //     });
+    // }
+
+
     public function assignFreeSubscription(ShopifyStore|int $shop): ShopSubscription
     {
-        $store = $shop instanceof ShopifyStore ? $shop : ShopifyStore::findOrFail($shop);
+        $store = $shop instanceof ShopifyStore
+            ? $shop
+            : ShopifyStore::findOrFail($shop);
 
         return DB::transaction(function () use ($store): ShopSubscription {
-            $freePlan = Plan::where('slug', 'free')->where('is_active', true)->first()
-                ?? Plan::where('price', '<=', 0)->where('is_active', true)->first()
+            $store = ShopifyStore::whereKey($store->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $freePlan = Plan::where('slug', 'free')
+                ->where('is_active', true)
+                ->first()
+                ?? Plan::where('price', '<=', 0)
+                ->where('is_active', true)
+                ->first()
                 ?? Plan::where('slug', 'free')->first()
                 ?? Plan::where('price', '<=', 0)->firstOrFail();
 
-            // Check if store already has a valid active subscription
+            // Check existing valid active subscription.
             $existingActive = ShopSubscription::with('plan')
                 ->where('shop_id', $store->id)
                 ->where('status', ShopSubscription::STATUS_ACTIVE)
@@ -154,41 +215,117 @@ class SubscriptionService
                     $q->whereNull('current_period_end')
                         ->orWhere('current_period_end', '>', now());
                 })
-                ->whereHas('plan', fn ($q) => $q->where('is_active', true))
+                ->whereHas('plan', function ($q): void {
+                    $q->where('is_active', true);
+                })
                 ->latest('id')
+                ->lockForUpdate()
                 ->first();
 
             if ($existingActive) {
+                $store->update([
+                    'plan_name' => $existingActive->plan->name,
+                ]);
+
+                Log::info('[SubscriptionService] Existing active subscription retained', [
+                    'shop' => $store->shop,
+                    'subscription_id' => $existingActive->id,
+                    'plan_name' => $existingActive->plan->name,
+                ]);
+
                 return $existingActive;
             }
 
-            // Create permanent Free subscription
+            // Expire outdated active subscriptions before assigning Free.
+            ShopSubscription::where('shop_id', $store->id)
+                ->where('status', ShopSubscription::STATUS_ACTIVE)
+                ->update([
+                    'status' => ShopSubscription::STATUS_EXPIRED,
+                ]);
+
+            // Create permanent Free subscription.
+            $now = now();
+
             $subscription = ShopSubscription::create([
                 'shop_id' => $store->id,
                 'plan_id' => $freePlan->id,
                 'status' => ShopSubscription::STATUS_ACTIVE,
                 'cancel_at_period_end' => false,
                 'cancelled_at' => null,
-                'activated_at' => now(),
-                'current_period_start' => now(),
+                'activated_at' => $now,
+                'current_period_start' => $now,
                 'current_period_end' => null,
-                'metadata' => ['source' => 'auto_free_assignment'],
+                'metadata' => [
+                    'source' => 'auto_free_assignment',
+                ],
             ]);
 
-            $store->update(['plan_name' => $freePlan->name]);
+            $store->update([
+                'plan_name' => $freePlan->name,
+            ]);
 
-            Log::info('Assigned permanent Free subscription to store', [
+            Log::info('[SubscriptionService] Free subscription assigned', [
                 'shop' => $store->shop,
                 'subscription_id' => $subscription->id,
+                'plan_name' => $freePlan->name,
             ]);
 
             return $subscription->load('plan');
         });
     }
 
+
     /**
      * Activate or renew a Pro subscription for a shop.
      */
+    // public function activateSubscription(
+    //     ShopifyStore $store,
+    //     Plan $plan,
+    //     ?string $chargeId = null,
+    //     array $metadata = []
+    // ): ShopSubscription {
+    //     if (! $plan->is_active || $plan->isFree()) {
+    //         throw new InvalidArgumentException('Only the active SocialNest Pro plan can be subscribed to.');
+    //     }
+
+    //     return DB::transaction(function () use ($store, $plan, $chargeId, $metadata): ShopSubscription {
+    //         $now = now();
+    //         $start = $now;
+    //         $end = $now->copy()->addDays(30);
+
+    //         // Expire all existing active subscriptions for this store
+    //         ShopSubscription::where('shop_id', $store->id)
+    //             ->where('status', ShopSubscription::STATUS_ACTIVE)
+    //             ->update(['status' => ShopSubscription::STATUS_EXPIRED]);
+
+    //         // Create new subscription record with exactly 30 days duration
+    //         $subscription = ShopSubscription::create([
+    //             'shop_id' => $store->id,
+    //             'plan_id' => $plan->id,
+    //             'shopify_charge_id' => $chargeId,
+    //             'status' => ShopSubscription::STATUS_ACTIVE,
+    //             'cancel_at_period_end' => false,
+    //             'cancelled_at' => null,
+    //             'activated_at' => $now,
+    //             'current_period_start' => $start,
+    //             'current_period_end' => $end,
+    //             'metadata' => ! empty($metadata) ? $metadata : null,
+    //         ]);
+
+    //         // Synchronize store's plan_name
+    //         $store->update(['plan_name' => $plan->name]);
+
+    //         Log::info('Activated Pro subscription for store', [
+    //             'shop' => $store->shop,
+    //             'subscription_id' => $subscription->id,
+    //             'shopify_charge_id' => $chargeId,
+    //         ]);
+
+    //         return $subscription->load('plan');
+    //     });
+    // }
+
+
     public function activateSubscription(
         ShopifyStore $store,
         Plan $plan,
@@ -196,24 +333,69 @@ class SubscriptionService
         array $metadata = []
     ): ShopSubscription {
         if (! $plan->is_active || $plan->isFree()) {
-            throw new InvalidArgumentException('Only the active SocialNest Pro plan can be subscribed to.');
+            throw new InvalidArgumentException(
+                'Only the active SocialNest Pro plan can be subscribed to.'
+            );
         }
 
-        return DB::transaction(function () use ($store, $plan, $chargeId, $metadata): ShopSubscription {
+        if (empty($chargeId)) {
+            throw new InvalidArgumentException(
+                'Shopify charge ID is required to activate a paid subscription.'
+            );
+        }
+
+        return DB::transaction(function () use (
+            $store,
+            $plan,
+            $chargeId,
+            $metadata
+        ): ShopSubscription {
+            // Lock store to prevent concurrent activation processing.
+            $store = ShopifyStore::whereKey($store->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Prevent duplicate activation for the same Shopify charge.
+            $existingSubscription = ShopSubscription::where('shop_id', $store->id)
+                ->where('shopify_charge_id', (string) $chargeId)
+                ->where('status', ShopSubscription::STATUS_ACTIVE)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingSubscription) {
+                $store->update([
+                    'plan_name' => $existingSubscription->plan->name,
+                ]);
+
+                Log::info('[SubscriptionService] Duplicate activation ignored', [
+                    'shop' => $store->shop,
+                    'subscription_id' => $existingSubscription->id,
+                    'shopify_charge_id' => $chargeId,
+                ]);
+
+                return $existingSubscription->load('plan');
+            }
+
             $now = now();
             $start = $now;
             $end = $now->copy()->addDays(30);
 
-            // Expire all existing active subscriptions for this store
+            // Expire previous active subscriptions.
             ShopSubscription::where('shop_id', $store->id)
                 ->where('status', ShopSubscription::STATUS_ACTIVE)
-                ->update(['status' => ShopSubscription::STATUS_EXPIRED]);
+                ->lockForUpdate()
+                ->get()
+                ->each(function (ShopSubscription $subscription) {
+                    $subscription->update([
+                        'status' => ShopSubscription::STATUS_EXPIRED,
+                    ]);
+                });
 
-            // Create new subscription record with exactly 30 days duration
+            // Create the new active subscription.
             $subscription = ShopSubscription::create([
                 'shop_id' => $store->id,
                 'plan_id' => $plan->id,
-                'shopify_charge_id' => $chargeId,
+                'shopify_charge_id' => (string) $chargeId,
                 'status' => ShopSubscription::STATUS_ACTIVE,
                 'cancel_at_period_end' => false,
                 'cancelled_at' => null,
@@ -223,10 +405,11 @@ class SubscriptionService
                 'metadata' => ! empty($metadata) ? $metadata : null,
             ]);
 
-            // Synchronize store's plan_name
-            $store->update(['plan_name' => $plan->name]);
+            $store->update([
+                'plan_name' => $plan->name,
+            ]);
 
-            Log::info('Activated Pro subscription for store', [
+            Log::info('[SubscriptionService] Subscription activated', [
                 'shop' => $store->shop,
                 'subscription_id' => $subscription->id,
                 'shopify_charge_id' => $chargeId,
@@ -235,6 +418,7 @@ class SubscriptionService
             return $subscription->load('plan');
         });
     }
+
 
     /**
      * Cancel an active subscription immediately and cleanly revert to permanent Free.

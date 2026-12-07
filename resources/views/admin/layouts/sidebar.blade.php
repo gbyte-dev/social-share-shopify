@@ -5,6 +5,46 @@
     $brandLogoUrl = \App\Models\SiteSetting::getAssetUrl('brand_logo');
     @endphp
 
+    <style>
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 14px 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .sidebar-admin-card {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .sidebar-admin-details {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .sidebar-admin-details strong {
+            font-size: 12px;
+            font-weight: 750;
+            color: #0f172a;
+        }
+
+        .sidebar-admin-details span {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .sidebar-admin-details small {
+            font-size: 10px;
+            color: #64748b;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
+    </style>
+
     <div class="sidebar-brand">
         @if($brandLogoUrl)
         <img
@@ -78,7 +118,7 @@
 
     </nav>
 
-    <div class="sidebar-bottom">
+    <!-- <div class="sidebar-bottom">
         <a href="{{ route('admin.settings.app') }}" class="sidebar-admin" style="text-decoration: none; color: inherit;" title="Manage Profile & Settings">
             <div class="admin-avatar">
                 {{ strtoupper(substr(auth('admin')->user()->name, 0, 1)) }}
@@ -89,6 +129,28 @@
                 <span>Administrator</span>
             </div>
         </a>
+    </div> -->
+
+
+
+
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-admin-card">
+
+            <div class="admin-avatar">
+                {{ strtoupper(substr(auth('admin')->user()->name, 0, 1)) }}
+            </div>
+
+            <div class="sidebar-admin-details">
+                <strong>{{ auth('admin')->user()->name }}</strong>
+                <span>Administrator</span>
+                <small>{{ auth('admin')->user()->email }}</small>
+            </div>
+
+        </div>
+
     </div>
+
 
 </aside>

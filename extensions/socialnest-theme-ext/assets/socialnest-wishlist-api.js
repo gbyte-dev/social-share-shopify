@@ -19,6 +19,11 @@ var isInitialLoading = true;
 var hasLoadError = false;
 var isInitialized = false;
 var migrationPromise = null;
+var hasWishlistAccess = false;
+
+export function canAccessWishlist() {
+  return hasWishlistAccess;
+}
 
 export function getItems() {
   return items;
@@ -31,6 +36,7 @@ export function getState() {
     isInitialLoading: isInitialLoading,
     hasLoadError: hasLoadError,
     isInitialized: isInitialized,
+    hasWishlistAccess: hasWishlistAccess,
   };
 }
 
@@ -65,12 +71,18 @@ function parseResponse(res) {
     return res
       .json()
       .catch(function () {
-        return { success: false, error: "HTTP " + res.status };
+        return {
+          success: false,
+          error: "HTTP " + res.status,
+        };
       })
       .then(function (err) {
+        err.status = res.status;
+        err.isHttpError = true;
         throw err;
       });
   }
+
   return res.json();
 }
 
@@ -153,9 +165,13 @@ export function apiRequest(endpoint, options) {
   return fetch(url, options)
     .then(parseResponse)
     .catch(function (err) {
-      if (!options._isFallback) {
+      // HTTP errors are backend responses, not proxy failures.
+      // Do not trigger direct fallback for 403 UPGRADE_REQUIRED.
+      if (!options._isFallback && !(err && err.isHttpError)) {
         isProxyDown = true;
+
         var directBase = getDirectAppUrl();
+
         if (directBase && !isInvalidPublicHost(directBase)) {
           var directEndpoint =
             "/api/storefront/wishlist" +
@@ -164,6 +180,7 @@ export function apiRequest(endpoint, options) {
                 ? endpoint
                 : "/" + endpoint
               : "");
+
           var directUrl = buildRequestUrl(
             directBase,
             directEndpoint,
@@ -171,15 +188,18 @@ export function apiRequest(endpoint, options) {
             guestUuid,
             shop,
           );
+
           console.warn(
             "[SN Wishlist] Proxy failed, direct fallback:",
             directUrl,
           );
+
           var fallbackOptions = Object.assign({}, options, {
             _isFallback: true,
             credentials: "omit",
             mode: "cors",
           });
+
           return fetch(directUrl, fallbackOptions)
             .then(parseResponse)
             .catch(function (fbErr) {
@@ -193,7 +213,13 @@ export function apiRequest(endpoint, options) {
         }
       }
 
-      console.error("[SN Wishlist] API failed:", { url: url, error: err });
+      console.error("[SN Wishlist] API failed:", {
+        url: url,
+        status: err && err.status,
+        code: err && err.code,
+        error: err,
+      });
+
       throw err;
     });
 }
@@ -259,8 +285,13 @@ export function isInWishlist(idOrHandle) {
 
 // Fetch wishlist items via App Proxy or direct storefront API.
 export function fetchWishlist(onUpdate) {
+  if (isInitialized) return Promise.resolve(items);
+
+  isInitialized = true;
   isInitialLoading = true;
   hasLoadError = false;
+  hasWishlistAccess = false;
+
   if (typeof onUpdate === "function") onUpdate();
 
   return migrateLegacyLocalStorage()
@@ -269,28 +300,53 @@ export function fetchWishlist(onUpdate) {
     })
     .then(function (res) {
       console.log("[SN Wishlist] fetchWishlist loaded response:", res);
+
       isInitialLoading = false;
       hasLoadError = false;
-      if (res && res.success && Array.isArray(res.items)) {
+
+      // Only an explicit backend entitlement confirmation grants access.
+      hasWishlistAccess = !!(
+        res &&
+        res.success === true &&
+        res.enabled === true
+      );
+
+      if (hasWishlistAccess && Array.isArray(res.items)) {
         items = res.items;
-      } else if (res && Array.isArray(res)) {
-        items = res;
+      } else {
+        items = [];
       }
+
       if (typeof onUpdate === "function") onUpdate();
+
       return items;
     })
     .catch(function (err) {
-      console.error("[SN Wishlist] fetchWishlist request failed:", err);
+      console.error("[SN Wishlist] fetchWishlist request failed:", {
+        status: err && err.status,
+        code: err && err.code,
+        error: err,
+      });
+
+      hasWishlistAccess = false;
+      items = [];
+
+      isInitialized = false;
       isInitialLoading = false;
       hasLoadError = true;
+
       if (typeof onUpdate === "function") onUpdate();
+
       return items;
     });
 }
-
 // Add a product to the database wishlist.
 export function addProduct(product, onUpdate) {
-  if (!product || (!product.id && !product.product_id && !product.handle)) {
+  if (
+    !hasWishlistAccess ||
+    !product ||
+    (!product.id && !product.product_id && !product.handle)
+  ) {
     return Promise.resolve(items);
   }
 
@@ -357,7 +413,9 @@ export function addProduct(product, onUpdate) {
 
 // Remove a product from the database wishlist.
 export function removeProduct(idOrHandle, onUpdate) {
-  if (!idOrHandle) return Promise.resolve(items);
+  if (!hasWishlistAccess || !idOrHandle) {
+    return Promise.resolve(items);
+  }
   var pid = String(idOrHandle).trim();
   if (inFlight[pid]) return Promise.resolve(items);
 
@@ -422,7 +480,9 @@ export function removeProduct(idOrHandle, onUpdate) {
 
 // Toggle product wishlist status.
 export function toggleProduct(product, onUpdate) {
-  if (!product) return Promise.resolve(items);
+  if (!hasWishlistAccess || !product) {
+  return Promise.resolve(items);
+}
   var pid = String(product.product_id || product.id || product.handle || "");
   if (!pid) return Promise.resolve(items);
 
