@@ -33,3 +33,17 @@ prefix = "apps"
  
 [pos]
 embedded = false
+
+[network_access]
+allowed_navigation_hosts = []
+
+allowed_sources = [
+    "https://socialvire.webvire.com",
+    "https://cdn.jsdelivr.net",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com",
+    "https://logo.clearbit.com",
+    "https://cdn.datatables.net",
+    "https://code.jquery.com",
+    "https://icons.duckduckgo.com"
+]
