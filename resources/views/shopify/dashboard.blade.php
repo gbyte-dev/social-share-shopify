@@ -1614,7 +1614,7 @@
                     wishlistStatusBadge.classList.remove('is-active');
                     wishlistStatusBadge.classList.add('is-inactive');
 
-                    wishlistBtn.disabled = false;
+                    wishlistBtn.disabled = true;
                     wishlistBtn.textContent = 'Activate Free Plan';
 
                     return;

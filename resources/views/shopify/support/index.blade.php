@@ -733,6 +733,9 @@
                 </div>
             </div>
         </div>
+
+        <div style="font-size: 0.75rem; color: var(--text-subtle); line-height: 1.45; text-align: center; margin-top: 1.5rem;">
+            Note : Your data remains with us upto 30 days after uninstallation of the app. After that, all your data will be deleted from our servers.
     </div>
 
     <!-- Client-Side Automated Wishlist Setup Script -->
