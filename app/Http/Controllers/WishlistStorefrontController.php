@@ -35,10 +35,20 @@ class WishlistStorefrontController extends Controller
         ];
     }
 
-    public function guide(): View
+
+    public function guide(Request $request): View
     {
-        return view('shopify.wishlist.guide');
+        $store = $this->getStore($request);
+
+        $analytics = null;
+
+        if ($store && $this->entitlementService->canAccessWishlist($store)) {
+            $analytics = $this->wishlistService->getAnalytics($store);
+        }
+
+        return view('shopify.wishlist.guide', compact('analytics'));
     }
+
 
     /**
      * Get verified store from request attributes or header/query.
@@ -154,6 +164,7 @@ class WishlistStorefrontController extends Controller
 
         return response()->json([
             'success' => true,
+            'enabled' => true,
             'items' => $items->map(fn($item) => $item->toStorefrontArray())->values(),
             'count' => $items->count(),
             'is_customer' => $customerId !== null,

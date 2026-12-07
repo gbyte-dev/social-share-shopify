@@ -1705,6 +1705,252 @@
             text-transform: uppercase;
             letter-spacing: 0.02em;
         }
+
+        /* ========================================================
+           Mobile & Tablet Responsive Overrides (Desktop Untouched)
+           ======================================================== */
+        @media (max-width: 900px) {
+            .sn-settings-shell {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 1rem;
+            }
+
+            .sn-settings-preview,
+            .settings-preview-column,
+            .preview-sticky-wrap {
+                position: static !important;
+                top: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .polaris-save-bar {
+                left: 1rem;
+                right: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sn-modal-overlay {
+                padding: 0.75rem;
+                box-sizing: border-box;
+            }
+
+            .sn-modal-content {
+                max-height: 92vh;
+                max-width: 100% !important;
+            }
+
+            .sn-modal-body {
+                grid-template-columns: 1fr;
+            }
+
+            .sn-modal-left {
+                border-right: none;
+                padding: 1rem;
+            }
+
+            .sn-modal-right {
+                border-top: 1px solid #e1e3e5;
+                position: static;
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            /* Non-sticky header on mobile only */
+            header:has([data-embed-status-badge]),
+            .topbar:has([data-embed-status-badge]),
+            .top-header:has([data-embed-status-badge]),
+            .page-header:has([data-embed-status-badge]),
+            .app-header:has([data-embed-status-badge]),
+            .header:has([data-embed-status-badge]),
+            *:has(> .top-actions [data-embed-status-badge]),
+            *:has(> * > .top-actions [data-embed-status-badge]) {
+                position: static !important;
+                top: auto !important;
+            }
+
+            /* Header action buttons wrap cleanly on phone */
+            div:has(> [data-embed-status-badge]) {
+                flex-wrap: wrap !important;
+                width: 100%;
+                justify-content: flex-start;
+                gap: 0.45rem !important;
+            }
+
+            /* Free plan banner CTA full-width */
+            div[style*="background: #f8fafc"][style*="margin-bottom: 1rem"] {
+                padding: 12px !important;
+                gap: 0.65rem !important;
+            }
+
+            div[style*="background: #f8fafc"][style*="margin-bottom: 1rem"] > a.btn {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+
+            /* Available platforms & connected cards */
+            .sn-available-card,
+            .sn-channels-card {
+                padding: 0.75rem;
+            }
+
+            .sn-chip-btn {
+                padding: 0.3rem 0.55rem;
+                font-size: 0.72rem;
+            }
+
+            .sn-configured-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.55rem;
+            }
+
+            .sn-configured-item {
+                padding: 0.6rem;
+                gap: 0.5rem;
+            }
+
+            /* Settings Tabs: clean 2-col grid + 5th tab full width */
+            .sn-settings-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.35rem;
+                padding: 0.35rem;
+            }
+
+            .sn-settings-tab {
+                padding: 0.5rem 0.45rem;
+                font-size: 0.75rem;
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .sn-settings-tab:last-child {
+                grid-column: 1 / -1;
+            }
+
+            /* Polaris Cards, Position, Appearance & Animation grids */
+            .polaris-card-header {
+                padding: 0.9rem 1rem 0.75rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .polaris-card-body {
+                padding: 1rem;
+            }
+
+            .polaris-setting-row {
+                gap: 0.85rem;
+                align-items: flex-start;
+            }
+
+            .polaris-choice-grid,
+            .form-row-2col {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-span-full {
+                grid-column: span 1;
+            }
+
+            .polaris-subcard {
+                padding: 0.875rem;
+            }
+
+            .offset-device-box {
+                padding: 0.75rem;
+            }
+
+            .segmented-item {
+                padding: 0.45rem 0.35rem;
+                font-size: 0.7rem;
+            }
+
+            .polaris-anim-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.55rem;
+            }
+
+            /* Live Storefront Preview Frame */
+            .preview-card-header {
+                padding: 0.55rem 0.65rem;
+                gap: 0.4rem;
+            }
+
+            .browser-dots {
+                display: none;
+            }
+
+            .browser-address-pill {
+                max-width: 175px;
+                flex: 1 1 auto;
+            }
+
+            .preview-canvas-viewport {
+                padding: 0.5rem;
+            }
+
+            .preview-screen-frame {
+                min-height: 310px;
+            }
+
+            .preview-screen-frame.is-mobile {
+                max-width: 100%;
+                min-height: 340px;
+            }
+
+            /* Sticky Unsaved Changes Bar */
+            .polaris-save-bar {
+                left: 0.75rem;
+                right: 0.75rem;
+            }
+
+            .polaris-save-bar.is-visible {
+                bottom: 0.75rem;
+            }
+
+            .save-bar-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.65rem;
+                padding: 0.75rem 0.9rem;
+            }
+
+            .save-bar-actions {
+                width: 100%;
+            }
+
+            .save-bar-actions .btn {
+                flex: 1 1 0;
+                justify-content: center;
+                text-align: center;
+            }
+
+            /* Modals & Color Picker */
+            .sn-modal-header,
+            .sn-modal-footer {
+                padding: 0.85rem 1rem;
+            }
+
+            #socialLinkForm .sn-modal-left > div[style*="display: flex"] {
+                flex-direction: column !important;
+                gap: 0.5rem !important;
+            }
+
+            .sn-platform-grid {
+                grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+                gap: 0.5rem;
+            }
+
+            .google-color-picker-popover {
+                max-width: calc(100vw - 24px);
+            }
+        }
     </style>
 
     @if(!empty($isFree))
@@ -4049,11 +4295,11 @@
             <form id="customAppForm" onsubmit="saveCustomApp(event)">
                 <div style="padding: 1.25rem; overflow-y: auto;">
                     <label class="sn-label" style="margin-top: 0;">App / Platform Name <span style="color: #d72c0d;">*</span></label>
-                    <input type="text" id="reg_custom_name" placeholder="e.g. Kick, Rumble, Telegram" class="sn-input" oninput="checkDuplicateCustomApp()" required>
+                    <input type="text" id="reg_custom_name" placeholder="e.g. Kick, Rumble, Telegram" class="sn-input" oninput="checkDuplicateCustomApp(); debouncedLogoDiscovery()" required>
                     <div class="sn-field-error" id="err_reg_custom_platform_name"></div>
 
-                    <label class="sn-label">Website URL <span class="sn-label-opt">(Aids logo find)</span></label>
-                    <input type="text" id="reg_custom_website" placeholder="e.g. https://kick.com" class="sn-input" oninput="debouncedLogoDiscovery()">
+                    <!-- <label class="sn-label">Website URL <span class="sn-label-opt">(Aids logo find)</span></label>
+                    <input type="text" id="reg_custom_website" placeholder="e.g. https://kick.com" class="sn-input" oninput="debouncedLogoDiscovery()"> -->
 
                     <label class="sn-label" style="margin-top: 1rem;">Platform Logo <span style="color: #d72c0d;">*</span></label>
                     <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
@@ -4550,7 +4796,6 @@
 
             const nameInput = document.getElementById('reg_custom_name');
             const name = nameInput.value.trim();
-            const website = document.getElementById('reg_custom_website').value.trim();
             const previewImg = document.getElementById('regLogoPreviewImg').src;
             const errDiv = document.getElementById('err_reg_custom_platform_name');
             const submitBtn = document.getElementById('customAppSubmitBtn');
@@ -4577,7 +4822,6 @@
 
             const formData = new FormData();
             formData.append('name', name);
-            formData.append('website_url', website);
             if (regUploadedFile) {
                 formData.append('logo_file', regUploadedFile);
             } else if (finalLogo) {
@@ -4871,14 +5115,164 @@
         let discTimer;
         function debouncedLogoDiscovery() { clearTimeout(discTimer); discTimer = setTimeout(() => { if(document.getElementById('reg_custom_name').value.trim().length >= 2) triggerLogoDiscovery(true); }, 650); }
         
+        // async function triggerLogoDiscovery(silent = false) {
+        //     const name = document.getElementById('reg_custom_name').value.trim();
+        //     const web = document.getElementById('reg_custom_website').value.trim();
+
+        //     if (!name && !web) {
+        //         if (!silent) {
+        //             AppNotice.warning(
+        //                 'Please enter App Name or Website URL.',
+        //                 'Required Information Missing'
+        //             );
+        //         }
+        //         return;
+        //     }
+
+        //     const status = document.getElementById('discoveryStatus');
+        //     const container = document.getElementById('candidatesContainer');
+        //     const grid = document.getElementById('candidatesGrid');
+
+        //     status.style.display = 'inline-flex';
+        //     container.style.display = 'none';
+        //     grid.innerHTML = '';
+
+        //     const queryParams = new URLSearchParams(window.location.search);
+
+        //     try {
+        //         const res = await shopifyAuthenticatedFetch(
+        //             '{{ route("shopify.social-links.discover-logos") }}?' +
+        //             queryParams.toString(),
+        //             {
+        //                 method: 'POST',
+        //                 headers: {
+        //                     'Content-Type': 'application/json',
+        //                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        //                     'Accept': 'application/json'
+        //                 },
+        //                 body: JSON.stringify({
+        //                     name,
+        //                     website_url: web,
+        //                     shop: queryParams.get('shop')
+        //                 })
+        //             }
+        //         );
+
+        //         if (!res.ok) {
+        //             throw new Error(`HTTP ${res.status}`);
+        //         }
+
+        //         const data = await res.json();
+
+        //         if (!data.success || !Array.isArray(data.candidates)) {
+        //             if (!silent) {
+        //                 AppNotice.info(
+        //                     data.message || 'No logos found automatically.',
+        //                     'No Logos Discovered'
+        //                 );
+        //             }
+        //             return;
+        //         }
+
+                
+        //         const validCandidates = [];
+
+        //         for (const cand of data.candidates) {
+        //             if (!cand || typeof cand.url !== 'string') {
+        //                 continue;
+        //             }
+
+        //             // Remove ICO candidates using URL extension.
+        //             if (/\.ico(?:$|[?#])/i.test(cand.url)) {
+        //                 continue;
+        //             }
+
+        //             // Validate that the browser can load the image.
+        //             if (await isValidLogoImage(cand.url)) {
+        //                 validCandidates.push(cand);
+        //             }
+        //         }
+
+        //         if (validCandidates.length === 0) {
+        //             if (!silent) {
+        //                 AppNotice.info(
+        //                     'No valid image logos found. Please upload a logo manually.',
+        //                     'No Valid Logos'
+        //                 );
+        //             }
+        //             return;
+        //         }
+
+        //         container.style.display = 'block';
+
+        //         validCandidates.forEach(cand => {
+        //             const card = document.createElement('div');
+        //             card.className = 'candidate-card';
+
+        //             const img = document.createElement('img');
+        //             img.src = cand.url;
+        //             img.alt = 'Platform logo';
+        //             img.style.cssText =
+        //                 'width:16px;height:16px;object-fit:contain;';
+
+        //             const title = document.createElement('div');
+        //             title.textContent = cand.source_name || 'Discovered Logo';
+
+        //             card.appendChild(img);
+        //             card.appendChild(title);
+
+        //             card.onclick = () => {
+        //                 regUploadedFile = null;
+
+        //                 document.getElementById('reg_logo_file').value = '';
+
+        //                 regSelectedLogoUrl = cand.url;
+
+        //                 document.querySelectorAll('.candidate-card').forEach(item => {
+        //                     item.classList.remove('active');
+        //                 });
+
+        //                 card.classList.add('active');
+
+        //                 document.getElementById('regLogoPreviewImg').src = cand.url;
+
+        //                 document.getElementById('regLogoSourceTitle').textContent =
+        //                     cand.source_name || 'Discovered Logo';
+
+        //                 document.getElementById('regLogoPreviewBox').style.display =
+        //                     'flex';
+        //             };
+
+        //             grid.appendChild(card);
+        //         });
+
+        //         if (data.preselected && grid.children.length > 0) {
+        //             grid.children[0].click();
+        //         }
+
+        //     } catch (err) {
+        //         console.error('Logo discovery failed:', err);
+
+        //         if (!silent) {
+        //             AppNotice.error(
+        //                 'Discovery request failed. Upload a logo manually.',
+        //                 'Discovery Failed'
+        //             );
+        //         }
+
+        //     } finally {
+        //         status.style.display = 'none';
+        //     }
+        // }
+
+        
         async function triggerLogoDiscovery(silent = false) {
             const name = document.getElementById('reg_custom_name').value.trim();
-            const web = document.getElementById('reg_custom_website').value.trim();
 
-            if (!name && !web) {
+            if (!name || name.length < 2) {
                 if (!silent) {
                     AppNotice.warning(
-                        'Please enter App Name or Website URL.',
+                        'Please enter an App Name first.',
                         'Required Information Missing'
                     );
                 }
@@ -4907,8 +5301,7 @@
                             'Accept': 'application/json'
                         },
                         body: JSON.stringify({
-                            name,
-                            website_url: web,
+                            name: name,
                             shop: queryParams.get('shop')
                         })
                     }
@@ -4930,20 +5323,12 @@
                     return;
                 }
 
-                
                 const validCandidates = [];
 
                 for (const cand of data.candidates) {
-                    if (!cand || typeof cand.url !== 'string') {
-                        continue;
-                    }
+                    if (!cand || typeof cand.url !== 'string') continue;
+                    if (/\.ico(?:$|[?#])/i.test(cand.url)) continue;
 
-                    // Remove ICO candidates using URL extension.
-                    if (/\.ico(?:$|[?#])/i.test(cand.url)) {
-                        continue;
-                    }
-
-                    // Validate that the browser can load the image.
                     if (await isValidLogoImage(cand.url)) {
                         validCandidates.push(cand);
                     }
@@ -4979,7 +5364,6 @@
 
                     card.onclick = () => {
                         regUploadedFile = null;
-
                         document.getElementById('reg_logo_file').value = '';
 
                         regSelectedLogoUrl = cand.url;
@@ -4991,12 +5375,10 @@
                         card.classList.add('active');
 
                         document.getElementById('regLogoPreviewImg').src = cand.url;
-
                         document.getElementById('regLogoSourceTitle').textContent =
                             cand.source_name || 'Discovered Logo';
 
-                        document.getElementById('regLogoPreviewBox').style.display =
-                            'flex';
+                        document.getElementById('regLogoPreviewBox').style.display = 'flex';
                     };
 
                     grid.appendChild(card);
@@ -5015,11 +5397,11 @@
                         'Discovery Failed'
                     );
                 }
-
             } finally {
                 status.style.display = 'none';
             }
         }
+
 
         window.builtinPlatforms = builtinPlatforms;
         window.customAppsRegistry = customAppsRegistry;

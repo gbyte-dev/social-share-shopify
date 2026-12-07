@@ -278,8 +278,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('login');
 
     Route::post('/login', [AdminController::class, 'login'])
-        ->middleware('throttle:5,1')
-        ->name('login.submit');
+    ->name('login.submit');
 
     // Protected Admin Routes
     Route::middleware(AuthenticateAdmin::class)->group(function () {

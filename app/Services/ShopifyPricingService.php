@@ -135,7 +135,7 @@ class ShopifyPricingService
             return [
                 'success' => false,
                 'error' => 'MISSING_PARTNER_CREDENTIALS',
-                'message' => 'Partner API credentials are not configured: '.implode(', ', $missing),
+                'message' => 'Partner API credentials are not configured: ' . implode(', ', $missing),
                 'subscription_data' => null,
             ];
         }
@@ -277,7 +277,7 @@ class ShopifyPricingService
             return [
                 'success' => false,
                 'error' => 'API_EXCEPTION',
-                'message' => 'Partner API request failed: '.$e->getMessage(),
+                'message' => 'Partner API request failed: ' . $e->getMessage(),
                 'subscription_data' => null,
             ];
         }
@@ -332,7 +332,7 @@ class ShopifyPricingService
                     'success' => false,
                     'status' => 'QUERY_FAILED',
                     'error' => 'SHOPIFY_API_FAILED',
-                    'message' => 'Failed to retrieve active subscriptions from Shopify API: '.($detailedResult['error'] ?? 'Unknown error'),
+                    'message' => 'Failed to retrieve active subscriptions from Shopify API: ' . ($detailedResult['error'] ?? 'Unknown error'),
                     'subscription' => null,
                 ];
             }
@@ -695,10 +695,19 @@ class ShopifyPricingService
                 throw new RuntimeException('No active subscription found to cancel.');
             }
 
+            $metadata = $activeSubscription->metadata ?? [];
+
+            if (is_string($metadata)) {
+                $metadata = json_decode($metadata, true) ?: [];
+            }
+
+            $metadata['cancellation_source'] = 'merchant';
+
             $activeSubscription->update([
                 'status' => ShopSubscription::STATUS_CANCELLED,
                 'cancelled_at' => $now,
                 'cancel_at_period_end' => false,
+                'metadata' => $metadata,
             ]);
 
             // Unlink store from active plan name without creating a ghost free subscription
@@ -761,10 +770,11 @@ class ShopifyPricingService
      *     subscriptions: array<int, array{id: string, name: string, status: string, currentPeriodEnd?: ?string}>
      * }
      */
+
     public function queryAdminActiveSubscriptionsDetailed(ShopifyStore $store): array
     {
         if (empty($store->access_token)) {
-            Log::warning('[SubscriptionSync] queryAdminActiveSubscriptionsDetailed: Store has no access token', [
+            Log::warning('[SubscriptionSync] Store has no access token', [
                 'shop' => $store->shop,
             ]);
 
@@ -777,24 +787,37 @@ class ShopifyPricingService
         }
 
         $query = <<<'GRAPHQL'
-            query GetCurrentAppInstallationSubscriptions {
-                currentAppInstallation {
+        query GetCurrentAppInstallationSubscriptions {
+            currentAppInstallation {
+                id
+                activeSubscriptions {
                     id
-                    activeSubscriptions {
-                        id
-                        name
-                        status
-                        currentPeriodEnd
-                    }
+                    name
+                    status
+                    currentPeriodEnd
                 }
             }
-            GRAPHQL;
+        }
+        GRAPHQL;
 
         try {
-            $response = $this->shopifyService->executeGraphQL($store, $query);
+            $response = $this->shopifyService->executeGraphQL(
+                $store,
+                $query
+            );
 
+            if (! is_array($response)) {
+                throw new \UnexpectedValueException(
+                    'Invalid Shopify GraphQL response.'
+                );
+            }
+
+            // Handle top-level GraphQL errors.
             if (! empty($response['errors'])) {
-                Log::warning('[SubscriptionSync] Admin GraphQL activeSubscriptions query returned errors', [
+                $errorMessage = $response['errors'][0]['message']
+                    ?? 'Shopify GraphQL query failed.';
+
+                Log::warning('[SubscriptionSync] Admin GraphQL returned errors', [
                     'shop' => $store->shop,
                     'errors' => $response['errors'],
                 ]);
@@ -802,35 +825,62 @@ class ShopifyPricingService
                 return [
                     'success' => false,
                     'status' => 'QUERY_FAILED',
-                    'error' => $response['errors'][0]['message'] ?? 'GraphQL error',
+                    'error' => $errorMessage,
                     'subscriptions' => [],
                 ];
             }
 
-            $subs = $response['data']['currentAppInstallation']['activeSubscriptions'] ?? [];
+            $installation = $response['data']['currentAppInstallation'] ?? null;
 
-            Log::debug('[SubscriptionSync] Admin GraphQL activeSubscriptions query response', [
-                'shop' => $store->shop,
-                'count' => count($subs),
-            ]);
+            if (! is_array($installation)) {
+                Log::warning('[SubscriptionSync] Invalid currentAppInstallation response', [
+                    'shop' => $store->shop,
+                ]);
 
-            if (! empty($subs)) {
                 return [
-                    'success' => true,
-                    'status' => 'ACTIVE_FOUND',
-                    'error' => null,
-                    'subscriptions' => $subs,
+                    'success' => false,
+                    'status' => 'QUERY_FAILED',
+                    'error' => 'INVALID_INSTALLATION_RESPONSE',
+                    'subscriptions' => [],
                 ];
             }
 
+            $subscriptions = $installation['activeSubscriptions'] ?? null;
+
+            if (! is_array($subscriptions)) {
+                return [
+                    'success' => false,
+                    'status' => 'QUERY_FAILED',
+                    'error' => 'INVALID_SUBSCRIPTIONS_RESPONSE',
+                    'subscriptions' => [],
+                ];
+            }
+
+            // Only accept valid active subscription records.
+            $subscriptions = array_values(array_filter(
+                $subscriptions,
+                static function ($subscription): bool {
+                    return is_array($subscription)
+                        && ! empty($subscription['id'])
+                        && strtoupper((string) ($subscription['status'] ?? '')) === 'ACTIVE';
+                }
+            ));
+
+            Log::info('[SubscriptionSync] Admin GraphQL subscription query completed', [
+                'shop' => $store->shop,
+                'count' => count($subscriptions),
+            ]);
+
             return [
                 'success' => true,
-                'status' => 'NONE_FOUND',
+                'status' => ! empty($subscriptions)
+                    ? 'ACTIVE_FOUND'
+                    : 'NONE_FOUND',
                 'error' => null,
-                'subscriptions' => [],
+                'subscriptions' => $subscriptions,
             ];
         } catch (\Throwable $e) {
-            Log::warning('[SubscriptionSync] Admin GraphQL activeSubscriptions query failed with exception', [
+            Log::error('[SubscriptionSync] Admin GraphQL query exception', [
                 'shop' => $store->shop,
                 'error' => $e->getMessage(),
             ]);
@@ -844,6 +894,7 @@ class ShopifyPricingService
         }
     }
 
+
     /**
      * Query active subscriptions for the store directly from Shopify Admin GraphQL API.
      * Uses the store's authenticated OAuth access token.
@@ -852,9 +903,16 @@ class ShopifyPricingService
      */
     public function queryAdminActiveSubscriptions(ShopifyStore $store): array
     {
-        $detailed = $this->queryAdminActiveSubscriptionsDetailed($store);
+        $result = $this->queryAdminActiveSubscriptionsDetailed($store);
 
-        return $detailed['subscriptions'];
+        if (! $result['success']) {
+            Log::warning('[SubscriptionCancellation] Admin subscription discovery failed', [
+                'shop' => $store->shop,
+                'error' => $result['error'] ?? null,
+            ]);
+        }
+
+        return $result['subscriptions'];
     }
 
     /**
@@ -862,42 +920,77 @@ class ShopifyPricingService
      *
      * @return array{success: bool, status?: string, userErrors?: array<int, array<string, mixed>>, error?: string, message?: string}
      */
-    public function cancelAdminSubscription(ShopifyStore $store, string $subscriptionGid): array
-    {
-        Log::info('[SubscriptionCancellation] cancelAdminSubscription: Executing mutation on Admin GraphQL', [
+
+    public function cancelAdminSubscription(
+        ShopifyStore $store,
+        string $subscriptionGid
+    ): array {
+        Log::info('[SubscriptionCancellation] Admin GraphQL cancellation started', [
             'shop' => $store->shop,
             'subscription_gid' => $subscriptionGid,
         ]);
 
         $mutation = <<<'GRAPHQL'
-            mutation AppSubscriptionCancel($id: ID!) {
-                appSubscriptionCancel(id: $id) {
-                    appSubscription {
-                        id
-                        status
-                    }
-                    userErrors {
-                        field
-                        message
-                    }
+        mutation AppSubscriptionCancel($id: ID!) {
+            appSubscriptionCancel(id: $id) {
+                appSubscription {
+                    id
+                    status
+                }
+                userErrors {
+                    field
+                    message
                 }
             }
-            GRAPHQL;
+        }
+        GRAPHQL;
 
         try {
-            $response = $this->shopifyService->executeGraphQL($store, $mutation, [
-                'id' => $subscriptionGid,
-            ]);
+            $response = $this->shopifyService->executeGraphQL(
+                $store,
+                $mutation,
+                ['id' => $subscriptionGid]
+            );
 
-            Log::info('[SubscriptionCancellation] cancelAdminSubscription: Admin GraphQL response', [
-                'shop' => $store->shop,
-                'subscription_gid' => $subscriptionGid,
-                'response' => $response,
-            ]);
+            if (! is_array($response)) {
+                throw new \UnexpectedValueException(
+                    'Invalid Shopify GraphQL response.'
+                );
+            }
 
-            $userErrors = $response['data']['appSubscriptionCancel']['userErrors'] ?? [];
+            // Top-level GraphQL errors.
+            if (! empty($response['errors'])) {
+                Log::error('[SubscriptionCancellation] Admin GraphQL errors', [
+                    'shop' => $store->shop,
+                    'subscription_gid' => $subscriptionGid,
+                    'errors' => $response['errors'],
+                ]);
+
+                return [
+                    'success' => false,
+                    'error' => 'GRAPHQL_ERROR',
+                    'message' => $response['errors'][0]['message']
+                        ?? 'Shopify GraphQL request failed.',
+                ];
+            }
+
+            $result = $response['data']['appSubscriptionCancel'] ?? null;
+
+            if (! is_array($result)) {
+                return [
+                    'success' => false,
+                    'error' => 'INVALID_GRAPHQL_RESPONSE',
+                    'message' => 'Shopify did not return subscription cancellation data.',
+                ];
+            }
+
+            $userErrors = $result['userErrors'] ?? [];
+
             if (! empty($userErrors)) {
-                Log::error('[SubscriptionCancellation] cancelAdminSubscription: Shopify returned userErrors', [
+                $message = $userErrors[0]['message']
+                    ?? 'Shopify rejected subscription cancellation.';
+
+                Log::error('[SubscriptionCancellation] Shopify mutation userErrors', [
                     'shop' => $store->shop,
                     'subscription_gid' => $subscriptionGid,
                     'userErrors' => $userErrors,
@@ -906,20 +999,45 @@ class ShopifyPricingService
                 return [
                     'success' => false,
                     'error' => 'MUTATION_USER_ERROR',
-                    'message' => $userErrors[0]['message'] ?? 'Shopify rejected subscription cancellation.',
+                    'message' => $message,
                     'userErrors' => $userErrors,
                 ];
             }
 
-            $appSub = $response['data']['appSubscriptionCancel']['appSubscription'] ?? null;
+            $appSub = $result['appSubscription'] ?? null;
+
+            if (! is_array($appSub) || empty($appSub['id'])) {
+                return [
+                    'success' => false,
+                    'error' => 'INVALID_CANCELLATION_RESPONSE',
+                    'message' => 'Shopify did not confirm the subscription cancellation.',
+                ];
+            }
+
+            $status = strtoupper((string) ($appSub['status'] ?? ''));
+
+            if ($status !== 'CANCELLED') {
+                return [
+                    'success' => false,
+                    'error' => 'CANCELLATION_NOT_CONFIRMED',
+                    'message' => 'Shopify returned an unexpected subscription status.',
+                    'status' => $status,
+                ];
+            }
+
+            Log::info('[SubscriptionCancellation] Admin GraphQL cancellation confirmed', [
+                'shop' => $store->shop,
+                'subscription_gid' => $subscriptionGid,
+                'status' => $status,
+            ]);
 
             return [
                 'success' => true,
-                'status' => $appSub['status'] ?? 'CANCELLED',
+                'status' => $status,
                 'userErrors' => [],
             ];
         } catch (\Throwable $e) {
-            Log::error('[SubscriptionCancellation] cancelAdminSubscription: Exception executing mutation', [
+            Log::error('[SubscriptionCancellation] Admin GraphQL exception', [
                 'shop' => $store->shop,
                 'subscription_gid' => $subscriptionGid,
                 'error' => $e->getMessage(),
@@ -932,6 +1050,7 @@ class ShopifyPricingService
             ];
         }
     }
+
 
     /**
      * Automatically resolve the active subscription GID across all available sources,
@@ -949,88 +1068,128 @@ class ShopifyPricingService
      *     userErrors?: array<int, array<string, mixed>>
      * }
      */
-    public function cancelActiveSubscriptionAutomatically(ShopifyStore|int $store): array
-    {
-        /** @var ShopifyStore $store */
-        $store = $store instanceof ShopifyStore ? $store : ShopifyStore::findOrFail($store);
 
-        Log::info('[SubscriptionCancellation] STEP 1: Starting automatic subscription cancellation', [
+
+
+    public function cancelActiveSubscriptionAutomatically(
+        ShopifyStore|int $store,
+        bool $forceLocalSync = false,
+        string $cancellationSource = 'merchant'
+    ): array {
+        /** @var ShopifyStore $store */
+        $store = $store instanceof ShopifyStore
+            ? $store
+            : ShopifyStore::findOrFail($store);
+
+        Log::info('[SubscriptionCancellation] Starting cancellation', [
             'store_id' => $store->id,
             'shop' => $store->shop,
-            'has_access_token' => ! empty($store->access_token),
-            'current_plan_name' => $store->plan_name,
-            'is_partner_configured' => $this->isPartnerApiConfigured(),
+            'force_local_sync' => $forceLocalSync,
         ]);
 
         $subscriptionGid = null;
         $subscriptionSource = null;
+        $shopifyError = null;
+        $shopifyCancelled = false;
+        $shopifyDiscoveryConfirmed = false;
 
-        // STEP 2A: Check local database active subscription for shopify_charge_id first
+        // STEP 2A: Find local subscription GID.
+
         $localActiveSub = ShopSubscription::where('shop_id', $store->id)
-            ->where('status', ShopSubscription::STATUS_ACTIVE)
+            ->whereIn('status', [
+                ShopSubscription::STATUS_ACTIVE,
+                ShopSubscription::STATUS_PENDING,
+            ])
             ->whereNotNull('shopify_charge_id')
             ->latest('id')
-            ->first()
-            ?? ShopSubscription::where('shop_id', $store->id)
-                ->whereNotNull('shopify_charge_id')
-                ->latest('id')
-                ->first();
+            ->first();
 
         if ($localActiveSub && ! empty($localActiveSub->shopify_charge_id)) {
             $subscriptionGid = (string) $localActiveSub->shopify_charge_id;
             $subscriptionSource = 'local_database';
-            Log::info('[SubscriptionCancellation] STEP 2A: Found active subscription GID in local database', [
-                'shop' => $store->shop,
-                'subscription_id' => $subscriptionGid,
-                'local_sub_id' => $localActiveSub->id,
-            ]);
         }
 
-        // STEP 2B: Query store Shopify Admin GraphQL API (currentAppInstallation.activeSubscriptions)
-        if (! $subscriptionGid && ! empty($store->access_token)) {
-            Log::info('[SubscriptionCancellation] STEP 2B: Querying Shopify Admin GraphQL API for activeSubscriptions', [
-                'shop' => $store->shop,
-            ]);
+        // STEP 2B: Admin API discovery.
 
-            $adminSubs = $this->queryAdminActiveSubscriptions($store);
-            if (! empty($adminSubs)) {
-                $firstActive = $adminSubs[0];
-                $subscriptionGid = (string) ($firstActive['id'] ?? '');
-                $subscriptionSource = 'shopify_admin_graphql';
-                Log::info('[SubscriptionCancellation] STEP 2B: Resolved active subscription GID from Admin GraphQL', [
+        if (! $subscriptionGid && ! empty($store->access_token)) {
+            try {
+                $adminResult = $this->queryAdminActiveSubscriptionsDetailed($store);
+
+                if (! empty($adminResult['success'])) {
+                    $shopifyDiscoveryConfirmed = true;
+
+                    $adminSubs = $adminResult['subscriptions'] ?? [];
+
+                    if (! empty($adminSubs)) {
+                        $firstActive = $adminSubs[0];
+                        $adminGid = (string) ($firstActive['id'] ?? '');
+
+                        if ($adminGid !== '') {
+                            $subscriptionGid = $adminGid;
+                            $subscriptionSource = 'shopify_admin_graphql';
+                        }
+                    }
+                } else {
+                    $shopifyError = $adminResult['error']
+                        ?? 'Admin subscription discovery failed.';
+
+                    Log::warning('[SubscriptionCancellation] Admin discovery failed', [
+                        'shop' => $store->shop,
+                        'error' => $shopifyError,
+                    ]);
+
+                    if (! $forceLocalSync && ! $this->isPartnerApiConfigured()) {
+                        return [
+                            'success' => false,
+                            'error' => 'ADMIN_SUBSCRIPTION_QUERY_FAILED',
+                            'message' => $shopifyError,
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                $shopifyError = $e->getMessage();
+
+                Log::warning('[SubscriptionCancellation] Admin discovery exception', [
                     'shop' => $store->shop,
-                    'subscription_id' => $subscriptionGid,
-                    'name' => $firstActive['name'] ?? null,
-                    'status' => $firstActive['status'] ?? null,
+                    'error' => $shopifyError,
                 ]);
-            } else {
-                Log::info('[SubscriptionCancellation] STEP 2B: Admin GraphQL returned zero active subscriptions on Shopify', [
-                    'shop' => $store->shop,
-                ]);
+
+                if (! $forceLocalSync && ! $this->isPartnerApiConfigured()) {
+                    return [
+                        'success' => false,
+                        'error' => 'ADMIN_API_FAILED',
+                        'message' => $shopifyError,
+                    ];
+                }
             }
         }
 
-        // STEP 2C: Optional fallback to Partner API only if Partner API is explicitly configured
+        // STEP 2C: Partner API discovery fallback.
+
         if (! $subscriptionGid && $this->isPartnerApiConfigured()) {
             $appId = (string) config('shopify.app_gid', env('SHOPIFY_APP_GID'));
             $shopId = $store->shopify_shop_gid ?? $this->resolveShopGid($store);
 
-            Log::info('[SubscriptionCancellation] STEP 2C: Querying Shopify Partner API for active subscription GID', [
-                'shop' => $store->shop,
-                'app_id' => $appId,
-                'shop_id' => $shopId,
-            ]);
+            if (empty($appId) || empty($shopId)) {
+                $shopifyError = 'Shopify Partner API app ID or shop ID is missing.';
 
-            if ($shopId && $appId) {
+                if (! $forceLocalSync) {
+                    return [
+                        'success' => false,
+                        'error' => 'PARTNER_API_IDS_MISSING',
+                        'message' => $shopifyError,
+                    ];
+                }
+            } else {
                 $query = <<<'GRAPHQL'
-                    query GetActiveSubscription($appId: ID!, $shopId: ID!) {
-                        activeSubscription(appId: $appId, shopId: $shopId) {
-                            id
-                            name
-                            status
-                        }
+                query GetActiveSubscription($appId: ID!, $shopId: ID!) {
+                    activeSubscription(appId: $appId, shopId: $shopId) {
+                        id
+                        name
+                        status
                     }
-                    GRAPHQL;
+                }
+                GRAPHQL;
 
                 try {
                     $response = $this->executePartnerApiQuery($query, [
@@ -1038,197 +1197,359 @@ class ShopifyPricingService
                         'shopId' => $shopId,
                     ]);
 
-                    Log::debug('[SubscriptionCancellation] STEP 2C: Partner API response', [
-                        'shop' => $store->shop,
-                        'response' => $response,
-                    ]);
-
                     if (! empty($response['errors'])) {
-                        Log::error('[SubscriptionCancellation] STEP 2C: Partner API returned GraphQL errors', [
-                            'shop' => $store->shop,
-                            'errors' => $response['errors'],
-                        ]);
+                        $shopifyError = $response['errors'][0]['message']
+                            ?? 'Partner API subscription discovery failed.';
 
-                        return [
-                            'success' => false,
-                            'error' => 'GRAPHQL_QUERY_ERROR',
-                            'message' => $response['errors'][0]['message'] ?? 'Failed to query active subscription from Partner API.',
-                        ];
-                    }
+                        if (! $forceLocalSync) {
+                            return [
+                                'success' => false,
+                                'error' => 'PARTNER_API_QUERY_FAILED',
+                                'message' => $shopifyError,
+                            ];
+                        }
+                    } elseif (
+                        ! isset($response['data'])
+                        || ! is_array($response['data'])
+                        || ! array_key_exists('activeSubscription', $response['data'])
+                    ) {
+                        $shopifyError = 'Invalid Partner API subscription discovery response.';
 
-                    if (! empty($response['data']['activeSubscription']['id'])) {
-                        $subscriptionGid = (string) $response['data']['activeSubscription']['id'];
-                        $subscriptionSource = 'shopify_partner_api';
-                        Log::info('[SubscriptionCancellation] STEP 2C: Resolved active subscription GID from Partner API', [
-                            'shop' => $store->shop,
-                            'subscription_id' => $subscriptionGid,
-                            'name' => $response['data']['activeSubscription']['name'] ?? null,
-                        ]);
+                        if (! $forceLocalSync) {
+                            return [
+                                'success' => false,
+                                'error' => 'INVALID_PARTNER_API_RESPONSE',
+                                'message' => $shopifyError,
+                            ];
+                        }
+                    } else {
+                        $shopifyDiscoveryConfirmed = true;
+
+                        $activeSubscription = $response['data']['activeSubscription'];
+
+                        if (
+                            is_array($activeSubscription)
+                            && ! empty($activeSubscription['id'])
+                        ) {
+                            $subscriptionGid = (string) $activeSubscription['id'];
+                            $subscriptionSource = 'shopify_partner_api';
+                        }
                     }
                 } catch (\Throwable $e) {
-                    Log::warning('[SubscriptionCancellation] STEP 2C: Partner API query exception', [
+                    $shopifyError = $e->getMessage();
+
+                    Log::warning('[SubscriptionCancellation] Partner discovery exception', [
                         'shop' => $store->shop,
-                        'error' => $e->getMessage(),
+                        'error' => $shopifyError,
                     ]);
+
+                    if (! $forceLocalSync) {
+                        return [
+                            'success' => false,
+                            'error' => 'PARTNER_API_QUERY_FAILED',
+                            'message' => $shopifyError,
+                        ];
+                    }
                 }
             }
         }
 
-        Log::info('[SubscriptionCancellation] STEP 3: Subscription GID resolution summary', [
+        // STEP 3: GID resolution summary.
+
+        Log::info('[SubscriptionCancellation] GID resolution', [
             'shop' => $store->shop,
-            'resolved_gid' => $subscriptionGid,
+            'subscription_id' => $subscriptionGid,
             'source' => $subscriptionSource,
         ]);
 
-        // STEP 4: Execute appSubscriptionCancel mutation on Shopify
-        $shopifyCancelled = false;
+        // STEP 4: Cancel subscription on Shopify.
 
         if ($subscriptionGid) {
-            Log::info('[SubscriptionCancellation] STEP 4: Executing appSubscriptionCancel mutation on Shopify', [
-                'shop' => $store->shop,
-                'subscription_id' => $subscriptionGid,
-                'source' => $subscriptionSource,
-            ]);
-
             $cancelMutation = <<<'GRAPHQL'
-                mutation AppSubscriptionCancel($id: ID!) {
-                    appSubscriptionCancel(id: $id) {
-                        appSubscription {
-                            id
-                            status
-                        }
-                        userErrors {
-                            field
-                            message
-                        }
+            mutation AppSubscriptionCancel($id: ID!) {
+                appSubscriptionCancel(id: $id) {
+                    appSubscription {
+                        id
+                        status
+                    }
+                    userErrors {
+                        field
+                        message
                     }
                 }
-                GRAPHQL;
+            }
+            GRAPHQL;
 
-            // Primary: Execute via Admin GraphQL using store's access token
+            // Primary: Admin GraphQL.
+
             if (! empty($store->access_token)) {
-                $adminCancelResult = $this->cancelAdminSubscription($store, $subscriptionGid);
-                if ($adminCancelResult['success']) {
-                    $shopifyCancelled = true;
-                    Log::info('[SubscriptionCancellation] STEP 4: Successfully cancelled subscription via Admin GraphQL', [
-                        'shop' => $store->shop,
-                        'subscription_id' => $subscriptionGid,
-                        'status' => $adminCancelResult['status'] ?? 'CANCELLED',
-                    ]);
-                } else {
-                    Log::error('[SubscriptionCancellation] STEP 4: Admin GraphQL cancellation failed', [
-                        'shop' => $store->shop,
-                        'subscription_id' => $subscriptionGid,
-                        'result' => $adminCancelResult,
-                    ]);
+                try {
+                    $adminCancelResult = $this->cancelAdminSubscription(
+                        $store,
+                        $subscriptionGid
+                    );
 
-                    if (! empty($adminCancelResult['userErrors'])) {
-                        $errorMessage = $adminCancelResult['userErrors'][0]['message'] ?? '';
-                        // If already cancelled on Shopify, treat as cancelled
-                        if (stripos($errorMessage, 'already cancelled') !== false || stripos($errorMessage, 'not active') !== false) {
-                            $shopifyCancelled = true;
-                        } else {
+                    if (! empty($adminCancelResult['success'])) {
+                        $shopifyCancelled = true;
+                    } else {
+                        $userErrors = $adminCancelResult['userErrors'] ?? [];
+
+                        $shopifyError = $userErrors[0]['message']
+                            ?? $adminCancelResult['message']
+                            ?? 'Shopify Admin cancellation could not be confirmed.';
+
+                        Log::warning('[SubscriptionCancellation] Admin cancellation failed', [
+                            'shop' => $store->shop,
+                            'subscription_id' => $subscriptionGid,
+                            'result' => $adminCancelResult,
+                        ]);
+
+                        if (! $forceLocalSync && ! $this->isPartnerApiConfigured()) {
                             return [
                                 'success' => false,
-                                'error' => 'MUTATION_USER_ERROR',
-                                'message' => $errorMessage ?: 'Shopify rejected cancellation.',
-                                'userErrors' => $adminCancelResult['userErrors'],
+                                'error' => 'ADMIN_CANCEL_FAILED',
+                                'message' => $shopifyError,
+                                'userErrors' => $userErrors,
                             ];
                         }
+                    }
+                } catch (\Throwable $e) {
+                    $shopifyError = $e->getMessage();
+
+                    Log::error('[SubscriptionCancellation] Admin cancellation exception', [
+                        'shop' => $store->shop,
+                        'subscription_id' => $subscriptionGid,
+                        'error' => $shopifyError,
+                    ]);
+
+                    if (! $forceLocalSync && ! $this->isPartnerApiConfigured()) {
+                        return [
+                            'success' => false,
+                            'error' => 'ADMIN_API_FAILED',
+                            'message' => $shopifyError,
+                        ];
                     }
                 }
             }
 
-            // Fallback: Attempt cancellation via Partner API only if Partner API is configured
+            // Fallback: Partner API.
+
             if (! $shopifyCancelled && $this->isPartnerApiConfigured()) {
                 try {
-                    Log::info('[SubscriptionCancellation] STEP 4: Attempting cancellation via Partner API', [
-                        'shop' => $store->shop,
-                        'subscription_id' => $subscriptionGid,
-                    ]);
-
                     $cancelResponse = $this->executePartnerApiQuery($cancelMutation, [
                         'id' => $subscriptionGid,
                     ]);
 
-                    Log::info('[SubscriptionCancellation] STEP 4: Partner API cancellation response', [
-                        'shop' => $store->shop,
-                        'response' => $cancelResponse,
-                    ]);
+                    $cancelResult = $cancelResponse['data']['appSubscriptionCancel'] ?? null;
+                    $cancelledSubscription = $cancelResult['appSubscription'] ?? null;
 
-                    $userErrors = $cancelResponse['data']['appSubscriptionCancel']['userErrors'] ?? [];
-                    if (! empty($userErrors)) {
-                        Log::error('[SubscriptionCancellation] STEP 4: Partner API returned userErrors', [
+                    $userErrors = $cancelResult['userErrors'] ?? [];
+                    $graphQLErrors = $cancelResponse['errors'] ?? [];
+
+                    $returnedId = (string) ($cancelledSubscription['id'] ?? '');
+                    $cancelledStatus = strtoupper(
+                        (string) ($cancelledSubscription['status'] ?? '')
+                    );
+
+                    if (
+                        ! empty($graphQLErrors)
+                        || ! empty($userErrors)
+                        || $returnedId !== $subscriptionGid
+                        || $cancelledStatus !== 'CANCELLED'
+                    ) {
+                        $shopifyError = $userErrors[0]['message']
+                            ?? $graphQLErrors[0]['message']
+                            ?? 'Shopify Partner API cancellation could not be confirmed.';
+
+                        Log::warning('[SubscriptionCancellation] Partner cancellation failed', [
                             'shop' => $store->shop,
                             'subscription_id' => $subscriptionGid,
-                            'userErrors' => $userErrors,
+                            'returned_id' => $returnedId ?: null,
+                            'returned_status' => $cancelledStatus ?: null,
+                            'errors' => $userErrors ?: $graphQLErrors,
                         ]);
 
+                        if (! $forceLocalSync) {
+                            return [
+                                'success' => false,
+                                'error' => 'PARTNER_API_CANCEL_FAILED',
+                                'message' => $shopifyError,
+                                'userErrors' => $userErrors,
+                            ];
+                        }
+                    } else {
+                        $shopifyCancelled = true;
+                    }
+                } catch (\Throwable $e) {
+                    $shopifyError = $e->getMessage();
+
+                    Log::warning('[SubscriptionCancellation] Partner cancellation exception', [
+                        'shop' => $store->shop,
+                        'subscription_id' => $subscriptionGid,
+                        'error' => $shopifyError,
+                    ]);
+
+                    if (! $forceLocalSync) {
                         return [
                             'success' => false,
-                            'error' => 'MUTATION_USER_ERROR',
-                            'message' => $userErrors[0]['message'] ?? 'Shopify Partner API returned mutation error.',
-                            'userErrors' => $userErrors,
+                            'error' => 'PARTNER_API_CANCEL_FAILED',
+                            'message' => $shopifyError,
                         ];
                     }
-
-                    $shopifyCancelled = true;
-                } catch (\Throwable $e) {
-                    Log::warning('[SubscriptionCancellation] STEP 4: Partner API cancellation exception', [
-                        'shop' => $store->shop,
-                        'error' => $e->getMessage(),
-                    ]);
                 }
             }
-        } else {
-            Log::info('[SubscriptionCancellation] STEP 4: No active subscription GID found on Shopify to cancel; synchronizing local state', [
-                'shop' => $store->shop,
-            ]);
         }
 
-        // STEP 5: Inside database transaction, update local records
-        Log::info('[SubscriptionCancellation] STEP 5: Updating local database inside atomic transaction', [
-            'shop' => $store->shop,
-        ]);
+        // STEP 4A: Prevent unconfirmed local cancellation in normal mode.
 
-        return DB::transaction(function () use ($store, $subscriptionGid, $shopifyCancelled): array {
+        if (
+            ! $forceLocalSync
+            && (
+                ($subscriptionGid && ! $shopifyCancelled)
+                || (! $subscriptionGid && ! $shopifyDiscoveryConfirmed)
+            )
+        ) {
+            return [
+                'success' => false,
+                'error' => $subscriptionGid
+                    ? 'SHOPIFY_CANCELLATION_NOT_CONFIRMED'
+                    : 'SUBSCRIPTION_DISCOVERY_FAILED',
+                'subscription_id' => $subscriptionGid,
+                'shopify_cancelled' => false,
+                'local_cancelled' => false,
+                'message' => $shopifyError
+                    ?? 'Shopify subscription state could not be verified.',
+            ];
+        }
+
+        // STEP 5: Local database synchronization.
+
+        return DB::transaction(function () use (
+            $store,
+            $subscriptionGid,
+            $shopifyCancelled,
+            $shopifyError,
+            $forceLocalSync,
+            $cancellationSource
+        ): array {
+            $statusesToCancel = $forceLocalSync
+                ? [
+                    ShopSubscription::STATUS_ACTIVE,
+                    ShopSubscription::STATUS_PENDING,
+                ]
+                : [
+                    ShopSubscription::STATUS_ACTIVE,
+                ];
+
             $activeSub = ShopSubscription::where('shop_id', $store->id)
-                ->where('status', ShopSubscription::STATUS_ACTIVE)
+                ->whereIn('status', $statusesToCancel)
                 ->latest('id')
                 ->first();
 
-            $updatedRows = ShopSubscription::where('shop_id', $store->id)
-                ->where('status', ShopSubscription::STATUS_ACTIVE)
-                ->update([
+            $subscriptions = ShopSubscription::where('shop_id', $store->id)
+                ->whereIn('status', $statusesToCancel)
+                ->get();
+
+            foreach ($subscriptions as $subscription) {
+                $metadata = $subscription->metadata ?? [];
+
+                if (is_string($metadata)) {
+                    $metadata = json_decode($metadata, true) ?: [];
+                }
+
+                $metadata['cancellation_source'] = $cancellationSource;
+
+                $subscription->update([
                     'status' => ShopSubscription::STATUS_CANCELLED,
                     'cancelled_at' => now(),
                     'cancel_at_period_end' => false,
+                    'metadata' => $metadata,
                 ]);
+            }
 
-            // Revert store plan_name to unassigned state
-            $store->update(['plan_name' => null]);
+            $updatedRows = $subscriptions->count();
 
-            // STEP 6: Invalidate caches
+            $store->update([
+                'plan_name' => null,
+            ]);
+
             $this->invalidateStoreSubscriptionCache($store);
-            Cache::forget("shopify:store:{$store->id}:subscription:verified");
 
-            Log::info('[SubscriptionCancellation] STEP 6 & 7: Cancellation completed successfully', [
+            Log::info('[SubscriptionCancellation] Local cancellation completed', [
                 'shop' => $store->shop,
                 'subscription_id' => $subscriptionGid,
                 'shopify_cancelled' => $shopifyCancelled,
                 'local_subscriptions_cancelled' => $updatedRows,
-                'local_subscription_id' => $activeSub?->id,
+                'force_local_sync' => $forceLocalSync,
             ]);
 
             return [
                 'success' => true,
-                'subscription_id' => $subscriptionGid ?? ($activeSub ? (string) $activeSub->id : null),
+                'subscription_id' => $subscriptionGid,
+                'local_subscription_id' => $activeSub?->id,
                 'status' => ShopSubscription::STATUS_CANCELLED,
                 'shopify_cancelled' => $shopifyCancelled,
-                'message' => 'Subscription cancelled successfully.',
+                'local_cancelled' => $updatedRows > 0,
+                'local_subscriptions_cancelled' => $updatedRows,
+                'warning' => $shopifyError,
+                'message' => $shopifyCancelled
+                    ? 'Subscription cancelled successfully.'
+                    : 'Local subscription access revoked. Shopify cancellation could not be confirmed.',
             ];
         });
     }
+
+    /**
+     * Synchronize subscription cancellation locally after app uninstall.
+     * Does not execute any Shopify API request or mutation.
+     */
+    public function syncUninstalledSubscriptionLocally(ShopifyStore $store): int
+    {
+        return DB::transaction(function () use ($store): int {
+            $subscriptions = ShopSubscription::where('shop_id', $store->id)
+                ->whereIn('status', [
+                    ShopSubscription::STATUS_ACTIVE,
+                    ShopSubscription::STATUS_PENDING,
+                ])
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($subscriptions as $subscription) {
+                $metadata = $subscription->metadata ?? [];
+
+                if (is_string($metadata)) {
+                    $metadata = json_decode($metadata, true) ?: [];
+                }
+
+                $metadata['cancellation_source'] = 'app_uninstall';
+
+                $subscription->update([
+                    'status' => ShopSubscription::STATUS_CANCELLED,
+                    'cancelled_at' => now(),
+                    'cancel_at_period_end' => false,
+                    'metadata' => $metadata,
+                ]);
+            }
+
+            $store->update([
+                'plan_name' => null,
+            ]);
+
+            $this->invalidateStoreSubscriptionCache($store);
+
+            Log::info('[SubscriptionCancellation] Uninstall local synchronization completed', [
+                'shop' => $store->shop,
+                'store_id' => $store->id,
+                'cancelled_count' => $subscriptions->count(),
+                'cancellation_source' => 'app_uninstall',
+            ]);
+
+            return $subscriptions->count();
+        });
+    }
+
+
+
 
     /**
      * Alias for cancelActiveSubscriptionAutomatically.

@@ -765,26 +765,6 @@
 
 </div>
 
-{{-- System Information --}}
-<div class="system-grid">
-
-    <div class="system-item">
-        <span>Admin Account</span>
-        <strong>{{ auth('admin')->user()->email }}</strong>
-    </div>
-
-    <div class="system-item">
-        <span>Authentication</span>
-        <strong>Separate Admin Guard</strong>
-    </div>
-
-    <div class="system-item">
-        <span>Application</span>
-        <strong>Socialvire Admin</strong>
-    </div>
-
-</div>
-
 @endsection
 
 @push('scripts')

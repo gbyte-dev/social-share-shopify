@@ -71,17 +71,35 @@ class PlansController extends Controller
         $creationStatus = $this->entitlementService->getSocialLinkCreationStatus($store);
 
         $subscriptionStatus = 'none';
+
         if ($activeSubscription) {
             $subscriptionStatus = ShopSubscription::STATUS_ACTIVE;
+
         } elseif ($latestSubscription && $latestSubscription->status === ShopSubscription::STATUS_CANCELLED) {
-            $subscriptionStatus = ShopSubscription::STATUS_CANCELLED;
+
+            $metadata = $latestSubscription->metadata ?? [];
+
+            if (is_string($metadata)) {
+                $metadata = json_decode($metadata, true) ?: [];
+            }
+
+            $cancellationSource = $metadata['cancellation_source'] ?? null;
+
+            $subscriptionStatus = $cancellationSource === 'merchant'
+                ? ShopSubscription::STATUS_CANCELLED
+                : 'none';
+
         } elseif ($latestSubscription && $latestSubscription->isExpired()) {
             $subscriptionStatus = ShopSubscription::STATUS_EXPIRED;
+
         } elseif ($latestSubscription) {
             $subscriptionStatus = $latestSubscription->status;
         }
 
-        $currentPlan = $activeSubscription ? $activeSubscription->plan : ($latestSubscription?->plan ?? $freePlan);
+        // $currentPlan = $activeSubscription ? $activeSubscription->plan : ($latestSubscription?->plan ?? $freePlan);
+        $currentPlan = $activeSubscription
+            ? $activeSubscription->plan
+            : $freePlan;
 
         return view('shopify.plans.index', [
             'store' => $store,
@@ -312,7 +330,7 @@ class PlansController extends Controller
             ]);
 
             return redirect()->route('shopify.plans.index', array_filter(['shop' => $store->shop, 'host' => $host]))
-                ->with('error', 'Failed to verify subscription with Shopify: '.$e->getMessage());
+                ->with('error', 'Failed to verify subscription with Shopify: ' . $e->getMessage());
         }
     }
 
@@ -376,7 +394,7 @@ class PlansController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'SERVER_ERROR',
-                'message' => 'Failed to cancel subscription: '.$e->getMessage(),
+                'message' => 'Failed to cancel subscription: ' . $e->getMessage(),
             ], 500);
         }
     }

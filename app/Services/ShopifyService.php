@@ -109,6 +109,12 @@ class ShopifyService
             throw new RuntimeException('Shopify redirect URI is not configured.');
         }
 
+        Log::info('Shopify OAuth scope verification', [
+            'shop' => $canonicalShop,
+            'configured_scopes' => config('shopify.api_scopes'),
+            'generated_scope' => config('shopify.api_scopes', 'read_products'),
+        ]);
+
         $query = [
             'client_id' => config('shopify.api_key'),
             'scope' => config('shopify.api_scopes', 'read_products'),

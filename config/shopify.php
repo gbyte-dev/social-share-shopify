@@ -67,7 +67,7 @@ return [
      * | Help & Support page.
      * |
      */
-    'support_email' => env('SUPPORT_EMAIL', 'support@socialnest.io'),
+    'support_email' => env('SUPPORT_EMAIL', 'support@webvire.com'),
 
     /*
      * |--------------------------------------------------------------------------

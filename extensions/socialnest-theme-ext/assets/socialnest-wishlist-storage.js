@@ -119,38 +119,48 @@ export function getDirectAppUrl() {
 /**
  * Resolve App Proxy base subpath.
  */
-export function getApiBase() {
-  var win = getWin();
-  var doc = getDoc();
 
-  if (win && win.__SOCIALVIRE_PROXY_PATH__) {
-    var pv = cleanUrl(win.__SOCIALVIRE_PROXY_PATH__);
-    if (pv.indexOf("/apps/socialnest") !== -1) {
-      pv = pv.replace("/apps/socialnest", "/apps/socialvire");
-    }
-    return pv.indexOf("/wishlist") !== -1 ? pv : pv + "/wishlist";
-  }
-  if (win && win.__SOCIALNEST_PROXY_PATH__) {
-    var p = cleanUrl(win.__SOCIALNEST_PROXY_PATH__);
-    if (p.indexOf("/apps/socialnest") !== -1) {
-      p = p.replace("/apps/socialnest", "/apps/socialvire");
-    }
-    return p.indexOf("/wishlist") !== -1 ? p : p + "/wishlist";
-  }
-  if (doc) {
-    var dock = doc.querySelector("#socialnest-floating-dock-root");
-    var wrapper = doc.querySelector(".socialnest-wishlist-page-wrapper");
-    var customProxy = (dock && dock.dataset.appProxyPath) || (wrapper && wrapper.dataset.appProxyPath);
-    if (customProxy && typeof customProxy === "string" && customProxy.trim() !== "") {
-      var cp = cleanUrl(customProxy);
-      if (cp.indexOf("/apps/socialnest") !== -1) {
-        cp = cp.replace("/apps/socialnest", "/apps/socialvire");
-      }
-      return cp.indexOf("/wishlist") !== -1 ? cp : cp + "/wishlist";
-    }
-  }
-  return "/apps/socialvire/wishlist";
+/**
+ * Resolve Shopify App Proxy base path.
+ * Must match the configured Shopify App Proxy subpath.
+ */
+// export function getApiBase() {
+//   var win = getWin();
+//   var doc = getDoc();
+
+//   if (win && win.__SOCIALVIRE_PROXY_PATH__) {
+//     var pv = cleanUrl(win.__SOCIALVIRE_PROXY_PATH__);
+//     return pv.indexOf("/wishlist") !== -1 ? pv : pv + "/wishlist";
+//   }
+
+//   if (win && win.__SOCIALNEST_PROXY_PATH__) {
+//     var p = cleanUrl(win.__SOCIALNEST_PROXY_PATH__);
+//     return p.indexOf("/wishlist") !== -1 ? p : p + "/wishlist";
+//   }
+
+//   if (doc) {
+//     var dock = doc.querySelector("#socialnest-floating-dock-root");
+//     var wrapper = doc.querySelector(".socialnest-wishlist-page-wrapper");
+
+//     var customProxy =
+//       (dock && dock.dataset.appProxyPath) ||
+//       (wrapper && wrapper.dataset.appProxyPath);
+
+//     if (customProxy && typeof customProxy === "string" && customProxy.trim() !== "") {
+//       var cp = cleanUrl(customProxy);
+//       return cp.indexOf("/wishlist") !== -1 ? cp : cp + "/wishlist";
+//     }
+//   }
+
+//   return "/apps/socialnest/wishlist";
+// }
+
+
+export function getApiBase() {
+  return "/apps/socialnest/wishlist";
 }
+
+
 
 /**
  * Retrieve or create a persistent guest UUID stored across storefront visits.

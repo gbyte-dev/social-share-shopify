@@ -12,6 +12,14 @@
             gap: 1.25rem;
             max-width: 1360px;
             margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .support-wrap > * {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .support-hero {
@@ -240,6 +248,190 @@
             flex-shrink: 0;
             margin-top: 0.1rem;
         }
+
+        /* ========================================================
+           Mobile Responsive Overrides (Desktop Untouched)
+           ======================================================== */
+        @media (max-width: 640px) {
+            /* Guaranteed non-sticky header on mobile only */
+            .sn-mobile-unstick,
+            header,
+            .header,
+            .top-bar,
+            .topbar,
+            .top-header,
+            .main-header,
+            .page-header,
+            .app-header,
+            *:has(> .top-actions),
+            *:has(> * > .top-actions) {
+                position: static !important;
+                top: auto !important;
+            }
+
+            .support-wrap {
+                gap: 0.85rem;
+            }
+
+            .support-compact-card {
+                padding: 0.95rem;
+            }
+
+            .support-section-head {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.6rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .support-section-head > a.btn {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                box-sizing: border-box;
+            }
+
+            /* Hero Card & Quick Jump Pills */
+            .support-hero > div:first-child {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 0.65rem !important;
+            }
+
+            .support-hero > div:first-child > div:last-child {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.5rem !important;
+            }
+
+            .support-hero > div:first-child > div:last-child > a.btn {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                box-sizing: border-box;
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+
+            .support-jump-bar {
+                gap: 0.35rem;
+                margin-top: 0.75rem;
+                padding-top: 0.75rem;
+            }
+
+            .support-jump-pill {
+                font-size: 0.72rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            /* Contact Support & Store Diagnostics */
+            #contact-support .card:first-child > div:first-child > div:last-child {
+                flex-direction: column;
+                align-items: stretch !important;
+                padding: 0.75rem !important;
+            }
+
+            #contact-support .card:first-child a.btn {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                box-sizing: border-box;
+            }
+
+            .support-diag-table {
+                padding: 0.35rem 0.7rem;
+            }
+
+            .support-diag-row {
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 0.25rem 0.5rem;
+                padding: 0.5rem 0;
+            }
+
+            .support-diag-val {
+                max-width: 100%;
+                word-break: break-all;
+                overflow-wrap: anywhere;
+                white-space: normal;
+            }
+
+            /* 1-Click Automated Wishlist Setup */
+            #wishlist-help > div {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 0.85rem !important;
+            }
+
+            #wishlist-help > div > div:first-child {
+                min-width: 0 !important;
+                width: 100%;
+            }
+
+            #wishlist-help > div > div:first-child > div:last-child {
+                flex-direction: column;
+                gap: 0.35rem !important;
+            }
+
+            #wishlist-help > div > div:last-child {
+                width: 100%;
+                align-items: stretch !important;
+            }
+
+            #wishlist-help > div > div:last-child > div {
+                flex-direction: column;
+                width: 100%;
+                justify-content: stretch !important;
+            }
+
+            #btn-auto-setup-wishlist,
+            #wishlist-help > div > div:last-child a.btn {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                white-space: normal;
+                line-height: 1.35;
+                box-sizing: border-box;
+            }
+
+            #status-auto-setup {
+                text-align: left;
+                word-break: break-word;
+            }
+
+            /* Steps, Subpanels, FAQs & Code Tags */
+            .support-grid-2,
+            .support-grid-3,
+            .support-faq-grid {
+                gap: 0.75rem;
+            }
+
+            .support-step-row {
+                padding: 0.75rem;
+                gap: 0.65rem;
+            }
+
+            .support-subpanel,
+            .support-faq-item {
+                padding: 0.85rem;
+            }
+
+            .support-code {
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+
+            /* Hide Auto-Setup Wishlist button on phone only (desktop untouched) */
+            #btn-auto-setup-wishlist {
+                display: none !important;
+            }
+
+            /* Hide Jump quick-navigation bar on phone only */
+            .support-jump-bar {
+                display: none !important;
+            }
+        }
     </style>
 
     <div class="support-wrap">
@@ -291,7 +483,7 @@
                     </div>
 
                     @php
-                        $supportEmailAddress = $supportEmail ?: (config('shopify.support_email') ?: 'support@socialnest.io');
+                        $supportEmailAddress = $supportEmail ?: (config('shopify.support_email') ?: 'support@webvire.com');
                     @endphp
 
                     <div style="background: var(--surface-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin: 0.75rem 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem;">
@@ -550,6 +742,17 @@
 
             let isRunning = false;
 
+            // Mark any sticky layout header for mobile-only unstick (desktop untouched)
+            const unstickEls = [];
+            document.querySelectorAll('header, .header, .top-bar, .topbar, .top-header, .main-header, .page-header, .app-header, body > div > div').forEach(function(el) {
+                if (el.closest('.support-wrap')) return;
+                const pos = window.getComputedStyle(el).position;
+                if (pos === 'sticky' || pos === 'fixed') {
+                    el.classList.add('sn-mobile-unstick');
+                    unstickEls.push(el);
+                }
+            });
+
             async function runAutomatedWishlistSetup() {
                 if (isRunning) return;
 
@@ -645,6 +848,9 @@
             // Safe Teardown for Client-Side Authenticated Navigation
             function teardownSupportPage() {
                 isRunning = false;
+                unstickEls.forEach(function(el) {
+                    el.classList.remove('sn-mobile-unstick');
+                });
                 document.removeEventListener('shopify:before-swap', teardownSupportPage);
             }
             document.addEventListener('shopify:before-swap', teardownSupportPage);
