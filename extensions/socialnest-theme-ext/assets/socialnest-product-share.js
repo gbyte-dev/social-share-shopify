@@ -37,7 +37,7 @@ const copyText = (value, btn, originalLabel = btn?.textContent || "Copy") => {
 const shareMessage = (product) =>
   "Check out " +
   (product.title || "this product") +
-  (product.price ? " (" + product.price + ")" : "");
+  (product.price ? " — " + product.price : "");
 const paymentSelector =
   ".shopify-payment-button, [data-shopify=payment-button]";
 const rowSelector = ".sn-product-row-2";

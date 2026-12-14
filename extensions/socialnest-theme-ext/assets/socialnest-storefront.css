@@ -1752,6 +1752,7 @@
 :is(.page-width, .page-width--narrow, .page-width-desktop, .page-width-content, .shopify-section, .section):has(.socialnest-wishlist-page-wrapper) {
   max-width: 100% !important;
   width: 100% !important;
+  overflow-x: hidden !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
   display: block !important;
@@ -1760,22 +1761,86 @@
 .section-content-wrapper:has(.socialnest-wishlist-page-wrapper) {
   max-width: 100% !important;
   width: 100% !important;
+  overflow-x: hidden !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
 
-/* Dedicated Wishlist Page & Grid (Scoped Full-Width Breakout) */
+/* Dedicated Wishlist Page & Grid */
 .socialnest-wishlist-page-wrapper {
-  width: min(85vw, 1600px) !important;
+  width: 100% !important;
   max-width: 1600px !important;
   position: relative !important;
-  left: 59% !important;
-  transform: translateX(-50%) !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  padding: 36px 0 60px;
+  left: auto !important;
+  transform: none !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 36px 16px 60px;
   font-family: var(--sn-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   box-sizing: border-box !important;
+}
+
+.sn-modal-product > div > b,
+.sn-modal-product-info > b,
+.sn-modal-product > div > small,
+.sn-modal-variant,
+.sn-modal-price {
+  display: block;
+}
+
+.sn-modal-product > div > b,
+.sn-modal-product-info > b {
+  line-height: 1.35;
+}
+
+.sn-modal-variant,
+.sn-modal-price {
+  margin-top: 2px;
+}
+
+.sn-wishlist-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sn-wishlist-total-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+@media (max-width: 1024px) {
+  .socialnest-wishlist-page-wrapper {
+    width: 100% !important;
+    padding: 30px 16px 54px;
+  }
+}
+
+@media (max-width: 768px) {
+  .socialnest-wishlist-page-wrapper {
+    width: 100% !important;
+    padding: 24px 12px 48px;
+  }
+}
+
+@media (max-width: 390px) {
+  .socialnest-wishlist-page-wrapper {
+    width: 100% !important;
+    padding: 20px 12px 40px;
+  }
+
+  .sn-wishlist-header {
+    gap: 8px;
+  }
 }
 
 /* Hide redundant page-level title on the Wishlist page */
@@ -1790,29 +1855,12 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   display: none !important;
 }
 
-.sn-wishlist-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 28px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  width: 100%;
-  box-sizing: border-box;
-}
-
 .sn-wishlist-title {
   margin: 0;
   font-size: 2rem;
   font-weight: 700;
   color: #111827;
   letter-spacing: -0.02em;
-}
-
-.sn-wishlist-total-count {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #6b7280;
 }
 
 .sn-wishlist-grid {
@@ -1823,26 +1871,14 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   box-sizing: border-box;
 }
 
-/* Tablet (90vw, 3 columns) */
 @media (max-width: 1024px) {
-  .socialnest-wishlist-page-wrapper {
-    width: 90vw !important;
-    padding: 30px 0 54px;
-  }
-
   .sn-wishlist-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
   }
 }
 
-/* Mobile (95vw, 2 columns) */
 @media (max-width: 768px) {
-  .socialnest-wishlist-page-wrapper {
-    width: 95vw !important;
-    padding: 24px 0 48px;
-  }
-
   .sn-wishlist-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
@@ -1853,13 +1889,7 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   }
 }
 
-/* Narrow mobile (95vw, 1 column) */
 @media (max-width: 390px) {
-  .socialnest-wishlist-page-wrapper {
-    width: 95vw !important;
-    padding: 20px 0 40px;
-  }
-
   .sn-wishlist-grid {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -1875,6 +1905,7 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
   box-sizing: border-box;
 }
@@ -1942,6 +1973,7 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .sn-wishlist-card__title {
@@ -1950,6 +1982,7 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   font-weight: 600;
   line-height: 1.35;
   color: #111827;
+  overflow-wrap: anywhere;
 }
 
 .sn-wishlist-card__title a {
@@ -2002,6 +2035,7 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   border-radius: 16px;
   border: 1px dashed #d1d5db;
   margin: 20px 0;
+  box-sizing: border-box;
 }
 
 .sn-wishlist-empty__icon {
@@ -2057,23 +2091,8 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
 
 /* Loading Wishlist State & Spinner Animation */
 @keyframes sn-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@-webkit-keyframes sn-spin {
-  0% {
-    -webkit-transform: rotate(0deg);
-  }
-
-  100% {
-    -webkit-transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .sn-wishlist-loading {
@@ -2093,14 +2112,12 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   border-radius: 50% !important;
   box-sizing: border-box !important;
   animation: sn-spin 0.85s linear infinite !important;
-  -webkit-animation: sn-spin 0.85s linear infinite !important;
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sn-loading-spinner {
     animation-duration: 2s !important;
-    -webkit-animation-duration: 2s !important;
   }
 }
 
@@ -2110,7 +2127,6 @@ body:has(.socialnest-wishlist-page-wrapper) .page-header h1:not(.sn-wishlist-tit
   font-weight: 500;
   color: #4b5563;
 }
-
 
 /* Custom platform logos - respect selected dock shape */
 .sn-dock-item:has(img.sn-custom-logo) {
