@@ -89,6 +89,19 @@ export function renderWishlistPage(onUpdate) {
       '<p class="sn-wishlist-empty__text">We could not retrieve your saved items. Please check your connection and try again.</p>' +
       '<button type="button" class="sn-wishlist-empty__btn btn-retry-wishlist" style="cursor: pointer; border: none;">Retry</button>' +
       '</div>';
+
+    root.innerHTML = '<div class="sn-wishlist-empty" style="grid-column: 1 / -1;">' +
+            '<div class="sn-wishlist-empty__icon">' +
+            '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#ef4444" stroke-width="1.5">' +
+            '<circle cx="12" cy="12" r="10"/>' +
+            '<line x1="12" y1="8" x2="12" y2="12"/>' +
+            '<line x1="12" y1="16" x2="12.01" y2="16"/>' +
+            '</svg>' +
+            '</div>' +
+            '<h2 class="sn-wishlist-empty__heading">Wishlist Feature No Longer Available</h2>' +
+            '<p class="sn-wishlist-empty__text">We’re sorry, but the wishlist feature is no longer available on this store. Thank you for your understanding.</p>' +
+            '</div>';
+
     var retryBtn = root.querySelector('.btn-retry-wishlist');
     if (retryBtn) {
       retryBtn.onclick = function() {
