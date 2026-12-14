@@ -1487,8 +1487,8 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  min-width: 18px !important;
-  height: 18px;
+  min-width: 18px ;
+  height: 18px !important;
   border-radius: 9px;
   background: #ef4444;
   color: #ffffff;
