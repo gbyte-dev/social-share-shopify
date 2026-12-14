@@ -1781,19 +1781,19 @@
 }
 @media (min-width: 1601px) {
   .socialnest-wishlist-page-wrapper {
-    min-width: 1600px !important;
+    min-width: 1550px !important;
   }
 }
 
 @media (min-width: 1301px) {
   .socialnest-wishlist-page-wrapper {
-    min-width: 1300px !important;
+    min-width: 1250px !important;
   }
 }
 
 @media (min-width: 901px) {
   .socialnest-wishlist-page-wrapper {
-    min-width: 900px !important;
+    min-width: 850px !important;
   }
 }
 
