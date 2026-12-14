@@ -644,9 +644,9 @@
                     <div class="step-box">
                         <div class="step-number">2</div>
                         <div class="step-content">
-                            <h3>Add the SocialNest Wishlist App Block</h3>
+                            <h3>Add the Socialvire Wishlist App Block</h3>
                             <p>
-                                Open <strong>Online Store &rarr; Themes &rarr; Customize</strong>. Use the top page selector to navigate to your Wishlist page. In the left template sidebar, click <strong>Add block</strong> or <strong>Add section</strong> within the main page content, select the <strong>SocialNest Wishlist</strong> app block, and click <strong>Save</strong>.
+                                Open <strong>Online Store &rarr; Themes &rarr; Customize</strong>. Use the top page selector to navigate to your Wishlist page. In the left template sidebar, click <strong>Add block</strong> or <strong>Add section</strong> within the main page content, select the <strong>Socialvire Wishlist</strong> app block, and click <strong>Save</strong>.
                             </p>
                         </div>
                     </div>
@@ -656,7 +656,7 @@
                     <div class="subcard-tag" style="color: #15803d;">Automated Setup Option</div>
                     <h3>One-Click Wishlist Setup Available in Admin</h3>
                     <p>
-                        Merchants with SocialNest installed can use the <strong>1-Click Wishlist Setup</strong> button on their SocialNest Dashboard. It checks for the page via GraphQL and opens the Theme Editor with the block pre-staged in your main section.
+                        Merchants with Socialvire installed can use the <strong>1-Click Wishlist Setup</strong> button on their Socialvire Dashboard. It checks for the page via GraphQL and opens the Theme Editor with the block pre-staged in your main section.
                     </p>
                 </div>
             </section>
@@ -825,7 +825,7 @@
                             </div>
                             <div class="troubleshoot-item">
                                 <span class="troubleshoot-badge">3</span>
-                                <span>Verify the <strong>SocialNest Wishlist</strong> App Block has been added to the page section.</span>
+                                <span>Verify the <strong>Socialvire Wishlist</strong> App Block has been added to the page section.</span>
                             </div>
                         </div>
                     </div>

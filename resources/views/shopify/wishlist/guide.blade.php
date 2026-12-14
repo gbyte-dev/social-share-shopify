@@ -1888,12 +1888,12 @@
 
                         wishlistBtn.dataset.upgradeUrl = data.upgrade_url || '';
 
-                        wishlistStatusBadge.textContent = 'Wishlist Available on Pro';
+                        wishlistStatusBadge.textContent = '';// 'Wishlist Available on Pro';
                         wishlistStatusBadge.classList.remove('is-active');
                         wishlistStatusBadge.classList.add('is-inactive');
 
                         wishlistBtn.disabled = false;
-                        wishlistBtn.textContent = 'Upgrade to Pro';
+                        wishlistBtn.textContent = 'Activate Free Plan';
 
                         return;
                     }

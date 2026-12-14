@@ -316,7 +316,7 @@ class PlansController extends Controller
                 'subscription_id' => $subscription->id,
             ]);
 
-            $planName = $subscription->plan?->name ?? $plan->name ?? 'SocialNest Pro';
+            $planName = $subscription->plan?->name ?? $plan->name ?? 'Activate Free Plan';
             $purchaseMsg = "Your {$planName} plan is now active. Enjoy your premium features!";
 
             return redirect()->route('shopify.dashboard', array_filter(['shop' => $store->shop, 'host' => $host]))

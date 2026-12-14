@@ -77,7 +77,7 @@ class ShopifyAuthController extends Controller
         // Verify request authenticity: requires either a valid Shopify HMAC or an active session
         $isVerified = $isHmacValid || $isSessionAuthenticated;
 
-        // Check whether SocialNest is installed and active for this exact store
+        // Check whether Socialvire is installed and active for this exact store
         /** @var ShopifyStore|null $store */
         $store = ShopifyStore::where('shop', $canonicalShop)
             ->where('is_active', true)
@@ -212,10 +212,8 @@ class ShopifyAuthController extends Controller
     /**
      * Generate cryptographically secure OAuth state and redirect to Shopify authorization.
      */
-    protected function startOAuthFlow(
-        Request $request,
-        string $canonicalShop
-    ): Response|RedirectResponse {
+    protected function startOAuthFlow(  Request $request,
+        string $canonicalShop  ): Response|RedirectResponse {
 
         // Generate cryptographically secure nonce
         $state = Str::random(40);
@@ -227,9 +225,7 @@ class ShopifyAuthController extends Controller
         ], now()->addMinutes(15));
 
         $authUrl = $this->shopifyService->getAuthorizeUrl(
-            $canonicalShop,
-            $state
-        );
+            $canonicalShop,  $state   );
 
         // Break out of Shopify Admin iframe
         $isEmbedded = $request->query('embedded') === '1'
@@ -393,7 +389,7 @@ class ShopifyAuthController extends Controller
         if (! $cachedState || ! is_array($cachedState) || ($cachedState['shop'] ?? null) !== $canonicalShop) {
             return response()->view('shopify.error', [
                 'title' => 'Invalid Session State',
-                'message' => 'The authorization state has expired or is invalid. Please try installing SocialNest again.',
+                'message' => 'The authorization state has expired or is invalid. Please try installing Socialvire again.',
             ], 400);
         }
 
@@ -445,7 +441,7 @@ class ShopifyAuthController extends Controller
         return redirect()->route('shopify.dashboard', array_filter([
             'shop' => $canonicalShop,
             'host' => $host,
-        ]))->with('success', 'SocialNest installed successfully!');
+        ]))->with('success', 'Socialvire installed successfully!');
     }
 
     /**
@@ -458,6 +454,6 @@ class ShopifyAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('home')
-            ->with('success', 'You have been logged out of SocialNest.');
+            ->with('success', 'You have been logged out of Socialvire.');
     }
 }
