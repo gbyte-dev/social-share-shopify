@@ -293,7 +293,7 @@ class WishlistStorefrontController extends Controller
             'handle' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'string', 'max:1024'],
             'img' => ['nullable', 'string', 'max:1024'],
-            'price' => ['nullable', 'string', 'max:64'],
+            'price' => ['nullable', 'string', 'max:1024'],
             'url' => ['nullable', 'string', 'max:1024'],
             'currency' => ['nullable', 'string', 'max:16'],
         ]);
