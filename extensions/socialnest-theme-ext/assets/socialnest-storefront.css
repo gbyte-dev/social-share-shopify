@@ -1781,7 +1781,7 @@
 }
 @media (min-width: 1601px) {
   .socialnest-wishlist-page-wrapper {
-    min-width: 1550px !important;
+    min-width: 1600px !important;
   }
 }
 
@@ -1793,7 +1793,7 @@
 
 @media (min-width: 901px) {
   .socialnest-wishlist-page-wrapper {
-    min-width: 850px !important;
+    min-width: 900px !important;
   }
 }
 
