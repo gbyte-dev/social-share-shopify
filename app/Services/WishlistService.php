@@ -131,8 +131,8 @@ class WishlistService
 
             $item = WishlistItem::create(array_merge($matchCriteria, [
                 'variant_id' => $variantId,
-                'product_handle' => $title,
                 'product_handle' => $handle,
+                'product_title' => $title,
                 'product_image' => $image,
                 'product_price' => $price,
                 'product_url' => $url,
