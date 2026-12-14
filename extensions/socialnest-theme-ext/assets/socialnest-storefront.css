@@ -1785,6 +1785,18 @@
   }
 }
 
+@media (min-width: 1301px) {
+  .socialnest-wishlist-page-wrapper {
+    min-width: 1300px !important;
+  }
+}
+
+@media (min-width: 901px) {
+  .socialnest-wishlist-page-wrapper {
+    min-width: 900px !important;
+  }
+}
+
 .sn-modal-product > div > b,
 .sn-modal-product-info > b,
 .sn-modal-product > div > small,
