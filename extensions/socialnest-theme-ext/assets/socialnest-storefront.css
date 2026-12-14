@@ -1769,7 +1769,7 @@
 /* Dedicated Wishlist Page & Grid */
 .socialnest-wishlist-page-wrapper {
   width: 100% !important;
-  min-width: 1600px !important;
+  max-width: 1600px !important;
   position: relative !important;
   left: auto !important;
   transform: none !important;
@@ -1778,6 +1778,11 @@
   padding: 36px 16px 60px;
   font-family: var(--sn-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   box-sizing: border-box !important;
+}
+@media (min-width: 1601px) {
+  .socialnest-wishlist-page-wrapper {
+    min-width: 1600px !important;
+  }
 }
 
 .sn-modal-product > div > b,

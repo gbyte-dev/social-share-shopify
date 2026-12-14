@@ -67,7 +67,7 @@
        data-empty-text="{{ block.settings.empty_text | default: 'Explore our catalog and click the heart icon on any product to save it here.' | escape }}"
        data-continue-url="{{ block.settings.continue_url | default: routes.all_products_collection_url | default: '/collections/all' | escape }}"
        data-continue-label="{{ block.settings.continue_label | default: 'Continue Shopping' | escape }}"
-       style="--sn-grid-cols: {{ block.settings.grid_columns | default: 4 }};min-width: 1600px !important;">
+       style="--sn-grid-cols: {{ block.settings.grid_columns | default: 4 }};">
     
     {% if block.settings.heading != blank %}
       <div class="sn-wishlist-header">
