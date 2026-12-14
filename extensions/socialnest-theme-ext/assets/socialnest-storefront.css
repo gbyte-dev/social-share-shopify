@@ -1096,6 +1096,10 @@
   padding: 4px 6px;
 }
 
+.sn-modal-copy-box input {
+  width: stretch;
+}
+
 .sn-modal-url-input {
   flex: 1;
   min-width: 0;
